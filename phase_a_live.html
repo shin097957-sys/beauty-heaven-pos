@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shin Thant May - Phase A Live</title>
+  <style>
+    :root { --bg:#f4f6fb; --card:#fff; --ink:#131926; --muted:#5c667a; --pri:#1d4ed8; --ok:#15803d; --warn:#b45309; --bd:#dce2ee; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--ink); }
+    header { position:sticky; top:0; z-index:10; background:var(--pri); color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    header h1 { margin:0; font-size:15px; }
+    header small { display:block; opacity:.88; font-size:11px; }
+    .btn { border:none; border-radius:8px; padding:8px 11px; font-size:12px; font-weight:600; cursor:pointer; }
+    .btn-light { background:#fff; color:var(--pri); }
+    .btn-pri { background:var(--pri); color:#fff; }
+    .btn-ok { background:var(--ok); color:#fff; }
+    .btn-warn { background:#fef3c7; color:var(--warn); }
+    .wrap { max-width:760px; margin:0 auto; padding:12px; }
+    .status { display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--bd); border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:12px; }
+    .tabs { display:flex; gap:6px; margin-bottom:10px; }
+    .tab { flex:1; padding:9px; border-radius:9px; border:1px solid var(--bd); background:#fff; font-weight:700; font-size:12px; cursor:pointer; }
+    .tab.active { background:var(--pri); color:#fff; border-color:var(--pri); }
+    .card { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:12px; margin-bottom:10px; }
+    .row { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px dashed #e6ebf4; font-size:13px; }
+    .row:last-child { border-bottom:none; }
+    input, select, textarea { width:100%; padding:9px; border:1px solid var(--bd); border-radius:8px; font-size:13px; margin-top:4px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; padding:14px; z-index:50; }
+    .modal-bg.open { display:flex; }
+    .modal { background:#fff; border-radius:12px; padding:14px; width:100%; max-width:520px; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Shin Thant May - Beauty Heaven</h1>
+      <small>Phase A Live (Firestore) • 8:30 AM – 8:30 PM</small>
+    </div>
+    <button class="btn btn-light" onclick="openConfig()">⚙️ Firebase</button>
+  </header>
+
+  <div class="wrap">
+    <div class="status">
+      <span id="connStatus">⏳ Connecting...</span>
+      <button class="btn btn-warn" id="seedBtn" onclick="seedStaff()">Seed ဝန်ထမ်း ၄ ဦး</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-t="payroll" onclick="setTab('payroll')">💰 လစာ / ကြိုထုတ်</button>
+      <button class="tab" data-t="crm" onclick="setTab('crm')">💳 CRM / 8-Stamp</button>
+      <button class="tab" data-t="exp" onclick="setTab('exp')">🏢 ဆိုင်စရိတ်</button>
+    </div>
+
+    <section id="tab-payroll">
+      <div class="card">
+        <strong>ဆိုင်စရိတ် (လစာထဲမှ မနုတ်ပါ):</strong> <span id="benefitTotal">699,150 Ks</span>
+      </div>
+      <div id="staffList"></div>
+      <div class="card">
+        <strong>ကြိုထုတ်ငွေ ထည့်ရန် (Advance)</strong>
+        <div class="grid2">
+          <div><label>ဝန်ထမ်း</label><select id="advStaff"></select></div>
+          <div><label>ငွေပမာဏ (Ks)</label><input id="advAmt" type="number" placeholder="50000" /></div>
+        </div>
+        <label>မှတ်ချက်</label><input id="advNote" placeholder="ပိုက်ဆံပြတ်လို့ ကြိုထုတ်" />
+        <div style="margin-top:8px"><button class="btn btn-pri" onclick="addAdvance()">သိမ်းမည်</button></div>
+      </div>
+      <div class="card"><strong>Advance Logs (Safe Void / Undo)</strong><div id="advList"></div></div>
+    </section>
+
+    <section id="tab-crm" class="hidden">
+      <div class="card">
+        <strong>Customer အသစ် / Member / Old Card Migration</strong>
+        <div class="grid2">
+          <div><label>အမည်</label><input id="cName" placeholder="မသီတာ" /></div>
+          <div><label>ဖုန်းနံပါတ်</label><input id="cPhone" placeholder="09..." /></div>
+        </div>
+        <div class="grid2">
+          <div><label>အမျိုးအစား</label>
+            <select id="cSeg">
+              <option value="new">New Customer</option>
+              <option value="old">Old Customer</option>
+              <option value="member">Member (VIP)</option>
+            </select>
+          </div>
+          <div><label>ကတ်ဟောင်း Stamp (0-8)</label><input id="cStamp" type="number" min="0" max="8" value="0" /></div>
+        </div>
+        <div style="margin-top:8px"><button class="btn btn-ok" onclick="saveCustomer()">Customer သိမ်းမည်</button></div>
+      </div>
+      <div id="custList"></div>
+    </section>
+
+    <section id="tab-exp" class="hidden">
+      <div class="card">
+        <strong>ထမင်းဟင်း & အခန်း/မီး/ရေ/WiFi (ဆိုင်စရိတ် သီးသန့်)</strong>
+        <div class="row"><span>May Yee Ywal (ထမင်းဟင်း)</span><span>146,500 Ks</span></div>
+        <div class="row"><span>Zwe Min Khant (ထမင်းဟင်း)</span><span>146,500 Ks</span></div>
+        <div class="row"><span>K-Twel (ထမင်းဟင်း)</span><span>146,500 Ks</span></div>
+        <div class="row"><span>Tha Zin (ထမင်းဟင်း)</span><span>124,650 Ks</span></div>
+        <div class="row"><span>Zwe Min Khant (အခန်း/မီး/ရေ/WiFi)</span><span>135,000 Ks</span></div>
+        <div class="row"><strong>စုစုပေါင်း</strong><strong>699,150 Ks</strong></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-bg" id="cfgModal">
+    <div class="modal">
+      <h3>Firebase Config ထည့်ရန်</h3>
+      <textarea id="cfgInput" rows="8" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
+        <button class="btn" onclick="closeConfig()">ပိတ်မည်</button>
+        <button class="btn btn-pri" onclick="saveConfig()">Connect Live</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCKvxyjEwpHOQSw_a_NuKOvgHBST7oUOhg",
+      authDomain: "shinthantmaybeautyheaven-fe1f5.firebaseapp.com",
+      projectId: "shinthantmaybeautyheaven-fe1f5",
+      storageBucket: "shinthantmaybeautyheaven-fe1f5.firebasestorage.app",
+      messagingSenderId: "836431350834",
+      appId: "1:836431350834:web:68fdfec622084e1449c02b",
+      measurementId: "G-WZLH026SPS"
+    };
+
+    const DEFAULT_STAFF = [
+      { id: "may", name: "May Yee Ywal", role: "Hairstylist", type: "may_tiered", base: 400000, pct: 0.20, threshold: 5000000, guarantee: 1000000, sales: 0 },
+      { id: "zwe", name: "Zwe Min Khant", role: "Assistant", type: "base_pct", base: 300000, pct: 0.15, sales: 0 },
+      { id: "ktwel", name: "K-Twel", role: "Hair Assistant", type: "base_pct", base: 250000, pct: 0.10, sales: 0 },
+      { id: "thazin", name: "Tha Zin", role: "Nail", type: "base_pct", base: 300000, pct: 0.15, sales: 0 }
+    ];
+
+    let db = null, staff = [], advances = [], customers = [];
+
+    window.setTab = (t) => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+      ["payroll","crm","exp"].forEach(id => document.getElementById("tab-"+id).classList.toggle("hidden", id !== t));
+    };
+    window.openConfig = () => {
+      document.getElementById("cfgInput").value = localStorage.getItem("stm_fb_cfg") || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      document.getElementById("cfgModal").classList.add("open");
+    };
+    window.closeConfig = () => document.getElementById("cfgModal").classList.remove("open");
+
+    window.saveConfig = () => {
+      const raw = document.getElementById("cfgInput").value.trim();
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) return alert("firebaseConfig JSON/Object မမှန်ပါ");
+      const jsonStr = match[0].replace(/(\w+)\s*:/g, '"$1":').replace(/'/g, '"');
+      const cfg = JSON.parse(jsonStr);
+      localStorage.setItem("stm_fb_cfg", JSON.stringify(cfg));
+      closeConfig();
+      connectFirebase(cfg);
+    };
+
+    function calcGross(s) {
+      if (s.type === "may_tiered") {
+        const comm = (s.sales || 0) * s.pct;
+        return (s.sales || 0) > s.threshold ? s.base + comm : s.guarantee;
+      }
+      return (s.base || 0) + (s.sales || 0) * (s.pct || 0);
+    }
+
+    function render() {
+      const sel = document.getElementById("advStaff");
+      sel.innerHTML = staff.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+
+      document.getElementById("staffList").innerHTML = staff.map(s => {
+        const advSum = advances.filter(a => a.staffId === s.id && !a.voided).reduce((sum,a)=>sum+Number(a.amount||0),0);
+        const gross = calcGross(s);
+        return `<div class="card">
+          <div class="row"><strong>${s.name}</strong><span>${s.role}</span></div>
+          <div class="row"><span>Sales</span><span>${Number(s.sales||0).toLocaleString()} Ks</span></div>
+          <div class="row"><span>Gross (Benefit မနုတ်)</span><strong>${Math.round(gross).toLocaleString()} Ks</strong></div>
+          <div class="row"><span>Advance နှုတ်ပြီး</span><strong>${Math.round(gross - advSum).toLocaleString()} Ks</strong></div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("advList").innerHTML = advances.map(a => {
+        const st = staff.find(x => x.id === a.staffId);
+        return `<div class="row">
+          <div>${st ? st.name : a.staffId}: ${Number(a.amount).toLocaleString()} Ks ${a.voided ? '<b style="color:#b91c1c">[VOID]</b>' : ''}</div>
+          <button class="btn btn-warn" onclick="toggleVoid('${a.id}', ${!!a.voided})">${a.voided ? 'Undo Void' : 'Safe Void'}</button>
+        </div>`;
+      }).join("") || "<small>မှတ်တမ်းမရှိသေးပါ</small>";
+
+      document.getElementById("custList").innerHTML = customers.map(c => {
+        const stamps = Number(c.stamps || 0);
+        const free = Number(c.freeWash || 0);
+        return `<div class="card">
+          <div class="row"><strong>${c.name}</strong><span>${c.segment.toUpperCase()} • ${c.phone}</span></div>
+          <div class="row"><span>8-Stamp Card: <b>${stamps}/8</b> • Free: <b>${free}</b></span>
+            <div>
+              <button class="btn btn-ok" onclick="addStamp('${c.id}', ${stamps}, ${free})">+1</button>
+              <button class="btn btn-warn" onclick="undoStamp('${c.id}', ${stamps})">Undo</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    window.seedStaff = async () => {
+      if (!db) return alert("Firebase အရင်ချိတ်ပါ");
+      for (const s of DEFAULT_STAFF) await setDoc(doc(db, "staff", s.id), s, { merge: true });
+    };
+    window.addAdvance = async () => {
+      if (!db) return alert("Firebase အရင်ချိတ်ပါ");
+      const staffId = document.getElementById("advStaff").value;
+      const amount = Number(document.getElementById("advAmt").value || 0);
+      const note = document.getElementById("advNote").value.trim();
+      if (!amount) return;
+      await addDoc(collection(db, "staff_advances"), { staffId, amount, note, voided: false, createdAt: Date.now() });
+      document.getElementById("advAmt").value = "";
+    };
+    window.toggleVoid = async (id, current) => {
+      if (!current && !confirm("ဒီ Advance ကို Safe Void လုပ်မှာ သေချာလား?")) return;
+      await updateDoc(doc(db, "staff_advances", id), { voided: !current });
+    };
+    window.saveCustomer = async () => {
+      if (!db) return alert("Firebase အရင်ချိတ်ပါ");
+      const name = document.getElementById("cName").value.trim();
+      const phone = document.getElementById("cPhone").value.trim();
+      const segment = document.getElementById("cSeg").value;
+      const stamps = Math.max(0, Math.min(8, Number(document.getElementById("cStamp").value || 0)));
+      if (!name || !phone) return;
+      await setDoc(doc(db, "customers", phone), { name, phone, segment, stamps, prevStamps: stamps, freeWash: stamps === 8 ? 1 : 0 }, { merge: true });
+    };
+    window.addStamp = async (id, stamps, free) => {
+      const prev = stamps;
+      let next = stamps + 1, nextFree = free;
+      if (next >= 8) { next = 0; nextFree += 1; }
+      await updateDoc(doc(db, "customers", id), { prevStamps: prev, stamps: next, freeWash: nextFree });
+    };
+    window.undoStamp = async (id, stamps) => {
+      const c = customers.find(x => x.id === id);
+      await updateDoc(doc(db, "customers", id), { stamps: c?.prevStamps ?? Math.max(0, stamps - 1) });
+    };
+
+    function connectFirebase(cfg) {
+      const app = initializeApp(cfg);
+      db = getFirestore(app);
+      document.getElementById("connStatus").textContent = "🟢 Firebase Live Connected";
+      onSnapshot(collection(db, "staff"), snap => { staff = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
+      onSnapshot(collection(db, "staff_advances"), snap => { advances = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
+      onSnapshot(collection(db, "customers"), snap => { customers = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
+    }
+
+    const saved = localStorage.getItem("stm_fb_cfg");
+    const activeCfg = saved ? JSON.parse(saved) : DEFAULT_FIREBASE_CONFIG;
+    staff = DEFAULT_STAFF;
+    render();
+    try {
+      connectFirebase(activeCfg);
+    } catch (err) {
+      document.getElementById("connStatus").textContent = "🔴 Connection Error";
+      console.error(err);
+    }
+  </script>
+</body>
+</html>
