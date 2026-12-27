@@ -206,8 +206,9 @@
       }).join("");
     }
 
-    window.seedStaff = async () => {
+       window.seedStaff = async () => {
       if (!db) return alert("Firebase အရင်ချိတ်ပါ");
+      if (staff.length > 0 && !confirm("Firestore ထဲမှာ ဝန်ထမ်းစာရင်း ရှိနေပါတယ်။ ထပ် Seed လုပ်မှာ သေချာလား?")) return;
       for (const s of DEFAULT_STAFF) await setDoc(doc(db, "staff", s.id), s, { merge: true });
     };
     window.addAdvance = async () => {
@@ -230,17 +231,44 @@
       const segment = document.getElementById("cSeg").value;
       const stamps = Math.max(0, Math.min(8, Number(document.getElementById("cStamp").value || 0)));
       if (!name || !phone) return;
-      await setDoc(doc(db, "customers", phone), { name, phone, segment, stamps, prevStamps: stamps, freeWash: stamps === 8 ? 1 : 0 }, { merge: true });
+      const existing = customers.find(x => x.id === phone || x.phone === phone);
+      const prevFree = Number(existing?.freeWash || 0);
+      const nextFree = stamps === 8 ? Math.max(prevFree, 1) : prevFree;
+      await setDoc(doc(db, "customers", phone), {
+        name,
+        phone,
+        segment,
+        stamps,
+        prevStamps: existing?.stamps ?? stamps,
+        freeWash: nextFree
+      }, { merge: true });
     };
     window.addStamp = async (id, stamps, free) => {
       const prev = stamps;
-      let next = stamps + 1, nextFree = free;
-      if (next >= 8) { next = 0; nextFree += 1; }
-      await updateDoc(doc(db, "customers", id), { prevStamps: prev, stamps: next, freeWash: nextFree });
+      const prevFree = Number(free || 0);
+      let next = stamps + 1, nextFree = prevFree;
+      let unlockedFree = false;
+      if (next >= 8) { next = 0; nextFree += 1; unlockedFree = true; }
+      await updateDoc(doc(db, "customers", id), {
+        prevStamps: prev,
+        prevFreeWash: prevFree,
+        lastUnlockedFree: unlockedFree,
+        stamps: next,
+        freeWash: nextFree
+      });
     };
     window.undoStamp = async (id, stamps) => {
       const c = customers.find(x => x.id === id);
-      await updateDoc(doc(db, "customers", id), { stamps: c?.prevStamps ?? Math.max(0, stamps - 1) });
+      if (!c) return;
+      const curFree = Number(c.freeWash || 0);
+      const shouldRevertFree = c.lastUnlockedFree && Number(c.stamps || 0) === 0 && curFree > 0;
+      const nextFree = shouldRevertFree ? curFree - 1 : curFree;
+      const nextStamps = shouldRevertFree ? 7 : (c.prevStamps ?? Math.max(0, stamps - 1));
+      await updateDoc(doc(db, "customers", id), {
+        stamps: nextStamps,
+        freeWash: nextFree,
+        lastUnlockedFree: false
+      });
     };
 
     function connectFirebase(cfg) {
