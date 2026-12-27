@@ -3,293 +3,1657 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shin Thant May - Phase A Live</title>
+  <title>Shin Thant May - Phase A Verification Prototype (Updated Rules)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Padauk, Noto Sans Myanmar & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandSky: '#B4C7E7',
+            brandSkyLight: '#EDF3FC',
+            brandTeal: '#2B5B78',
+            brandTealDark: '#1E4359',
+          },
+          fontFamily: {
+            sans: ['Padauk', 'Noto Sans Myanmar', 'Pyidaungsu', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    :root { --bg:#f4f6fb; --card:#fff; --ink:#131926; --muted:#5c667a; --pri:#1d4ed8; --ok:#15803d; --warn:#b45309; --bd:#dce2ee; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--ink); }
-    header { position:sticky; top:0; z-index:10; background:var(--pri); color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    header h1 { margin:0; font-size:15px; }
-    header small { display:block; opacity:.88; font-size:11px; }
-    .btn { border:none; border-radius:8px; padding:8px 11px; font-size:12px; font-weight:600; cursor:pointer; }
-    .btn-light { background:#fff; color:var(--pri); }
-    .btn-pri { background:var(--pri); color:#fff; }
-    .btn-ok { background:var(--ok); color:#fff; }
-    .btn-warn { background:#fef3c7; color:var(--warn); }
-    .wrap { max-width:760px; margin:0 auto; padding:12px; }
-    .status { display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--bd); border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:12px; }
-    .tabs { display:flex; gap:6px; margin-bottom:10px; }
-    .tab { flex:1; padding:9px; border-radius:9px; border:1px solid var(--bd); background:#fff; font-weight:700; font-size:12px; cursor:pointer; }
-    .tab.active { background:var(--pri); color:#fff; border-color:var(--pri); }
-    .card { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:12px; margin-bottom:10px; }
-    .row { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px dashed #e6ebf4; font-size:13px; }
-    .row:last-child { border-bottom:none; }
-    input, select, textarea { width:100%; padding:9px; border:1px solid var(--bd); border-radius:8px; font-size:13px; margin-top:4px; }
-    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; padding:14px; z-index:50; }
-    .modal-bg.open { display:flex; }
-    .modal { background:#fff; border-radius:12px; padding:14px; width:100%; max-width:520px; }
-    .hidden { display:none; }
+    body {
+      font-family: 'Padauk', 'Noto Sans Myanmar', 'Pyidaungsu', 'Inter', sans-serif;
+      background-color: #eef4fb;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9bb4d8;
+      border-radius: 9999px;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out forwards;
+    }
   </style>
 </head>
-<body>
-  <header>
-    <div>
-      <h1>Shin Thant May - Beauty Heaven</h1>
-      <small>Phase A Live (Firestore) • 8:30 AM – 8:30 PM</small>
+<body class="text-slate-800 min-h-screen flex flex-col pb-12">
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-brandTealDark text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold max-w-[92vw] border border-brandSky/40">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">သိမ်းဆည်းပြီးပါပြီ</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOP HEADER & 3-TAB NAVIGATION (PHASE A UPDATED)           -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-brandTeal text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-3 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold leading-tight">Shin Thant May - Beauty Heaven</h1>
+            <span class="bg-brandSky text-brandTealDark text-[10px] font-extrabold px-2 py-0.5 rounded-full">UPDATED RULES</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-brandSky">ရွှေလင်ဗန်း၊ လှိုင်သာယာ • Phase A စာရင်းဇယား စမ်းသပ်စစ်ဆေးမှု</p>
+        </div>
+        <button onclick="resetPrototypeData()" class="bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl transition shrink-0">
+          🔄 Reset Data
+        </button>
+      </div>
+
+      <!-- 3-Tab Navigation -->
+      <nav class="grid grid-cols-3 gap-1.5 bg-brandTealDark/70 p-1 rounded-2xl">
+        <button id="navBtn-payroll" onclick="switchPhaseTab('payroll')" class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 bg-white text-brandTeal shadow">
+          <span>💰 ဝန်ထမ်းလစာ & ကြိုထုတ်ငွေ</span>
+        </button>
+        <button id="navBtn-crm" onclick="switchPhaseTab('crm')" class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 text-white/85 hover:bg-white/10">
+          <span>💳 ဖောက်သည် & ၈ ကြိမ်ကတ်</span>
+        </button>
+        <button id="navBtn-schema" onclick="switchPhaseTab('schema')" class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 text-white/85 hover:bg-white/10 relative">
+          <span>✅ စည်းမျဉ်းစစ်ဆေးချက်</span>
+          <span id="verifyProgressBadge" class="bg-amber-300 text-slate-900 text-[10px] font-extrabold px-1.5 rounded-full">0/4</span>
+        </button>
+      </nav>
     </div>
-    <button class="btn btn-light" onclick="openConfig()">⚙️ Firebase</button>
   </header>
 
-  <div class="wrap">
-    <div class="status">
-      <span id="connStatus">⏳ Connecting...</span>
-      <button class="btn btn-warn" id="seedBtn" onclick="seedStaff()">Seed ဝန်ထမ်း ၄ ဦး</button>
-    </div>
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT CONTAINER                                    -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 py-4 space-y-4">
 
-    <div class="tabs">
-      <button class="tab active" data-t="payroll" onclick="setTab('payroll')">💰 လစာ / ကြိုထုတ်</button>
-      <button class="tab" data-t="crm" onclick="setTab('crm')">💳 CRM / 8-Stamp</button>
-      <button class="tab" data-t="exp" onclick="setTab('exp')">🏢 ဆိုင်စရိတ်</button>
-    </div>
+    <!-- ********************************************************* -->
+    <!-- TAB 1: STAFF PAYROLL, SALON BENEFITS & SAFE ADVANCES      -->
+    <!-- ********************************************************* -->
+    <section id="tab-payroll" class="space-y-4">
 
-    <section id="tab-payroll">
-      <div class="card">
-        <strong>ဆိုင်စရိတ် (လစာထဲမှ မနုတ်ပါ):</strong> <span id="benefitTotal">699,150 Ks</span>
-      </div>
-      <div id="staffList"></div>
-      <div class="card">
-        <strong>ကြိုထုတ်ငွေ ထည့်ရန် (Advance)</strong>
-        <div class="grid2">
-          <div><label>ဝန်ထမ်း</label><select id="advStaff"></select></div>
-          <div><label>ငွေပမာဏ (Ks)</label><input id="advAmt" type="number" placeholder="50000" /></div>
-        </div>
-        <label>မှတ်ချက်</label><input id="advNote" placeholder="ပိုက်ဆံပြတ်လို့ ကြိုထုတ်" />
-        <div style="margin-top:8px"><button class="btn btn-pri" onclick="addAdvance()">သိမ်းမည်</button></div>
-      </div>
-      <div class="card"><strong>Advance Logs (Safe Void / Undo)</strong><div id="advList"></div></div>
-    </section>
-
-    <section id="tab-crm" class="hidden">
-      <div class="card">
-        <strong>Customer အသစ် / Member / Old Card Migration</strong>
-        <div class="grid2">
-          <div><label>အမည်</label><input id="cName" placeholder="မသီတာ" /></div>
-          <div><label>ဖုန်းနံပါတ်</label><input id="cPhone" placeholder="09..." /></div>
-        </div>
-        <div class="grid2">
-          <div><label>အမျိုးအစား</label>
-            <select id="cSeg">
-              <option value="new">New Customer</option>
-              <option value="old">Old Customer</option>
-              <option value="member">Member (VIP)</option>
-            </select>
+      <!-- Dedicated Salon Expense / Staff Benefit Card (NEVER Deducted from Staff) -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-brandSky space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <div>
+            <h2 class="font-bold text-sm sm:text-base text-brandTeal">🏠 ဆိုင်စရိတ် / ဝန်ထမ်းခံစားခွင့် (Salon Expense Only)</h2>
+            <p class="text-[11px] text-slate-500">ထမင်းဟင်းကြွေး နှင့် အခန်း/မီး/ရေ/WiFi များကို <b>ဝန်ထမ်းလစာထဲမှ လုံးဝမနုတ်ဘဲ</b> ဆိုင်ကုန်ကျစရိတ်အဖြစ်သာ မှတ်တမ်းတင်ပါသည်</p>
           </div>
-          <div><label>ကတ်ဟောင်း Stamp (0-8)</label><input id="cStamp" type="number" min="0" max="8" value="0" /></div>
+          <div class="bg-brandSkyLight border border-brandSky px-3 py-1.5 rounded-2xl text-right">
+            <p class="text-[10px] text-slate-500 font-bold">ဆိုင်စရိတ် စုစုပေါင်း (လစဉ်)</p>
+            <p id="totalSalonBenefitCost" class="text-sm sm:text-base font-extrabold text-brandTeal">699,150 Ks</p>
+          </div>
         </div>
-        <div style="margin-top:8px"><button class="btn btn-ok" onclick="saveCustomer()">Customer သိမ်းမည်</button></div>
+        <div id="salonBenefitsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
       </div>
-      <div id="custList"></div>
-    </section>
 
-    <section id="tab-exp" class="hidden">
-      <div class="card">
-        <strong>ထမင်းဟင်း & အခန်း/မီး/ရေ/WiFi (ဆိုင်စရိတ် သီးသန့်)</strong>
-        <div class="row"><span>May Yee Ywal (ထမင်းဟင်း)</span><span>146,500 Ks</span></div>
-        <div class="row"><span>Zwe Min Khant (ထမင်းဟင်း)</span><span>146,500 Ks</span></div>
-        <div class="row"><span>K-Twel (ထမင်းဟင်း)</span><span>146,500 Ks</span></div>
-        <div class="row"><span>Tha Zin (ထမင်းဟင်း)</span><span>124,650 Ks</span></div>
-        <div class="row"><span>Zwe Min Khant (အခန်း/မီး/ရေ/WiFi)</span><span>135,000 Ks</span></div>
-        <div class="row"><strong>စုစုပေါင်း</strong><strong>699,150 Ks</strong></div>
+      <!-- May Yee Ywal Quick Verification Bar -->
+      <div class="bg-brandSkyLight border border-brandSky rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="text-xs space-y-0.5">
+          <p class="font-bold text-brandTeal">🧪 May Yee Ywal လစာ Rule အမြန်စမ်းသပ်ရန်:</p>
+          <p class="text-slate-600">သိန်း ၅၀ အောက် = <b>1,000,000 Ks</b> အာမခံ | သိန်း ၅၀ ကျော် (၁ ကျပ်ကျော်ရုံဖြင့်) = <b>400,000 + 20%</b></p>
+        </div>
+        <div class="flex gap-1.5 shrink-0">
+          <button onclick="quickTestMayRule(4500000)" class="bg-white hover:bg-brandTeal hover:text-white border border-brandTeal text-brandTeal text-[11px] font-bold px-2.5 py-2 rounded-xl transition">
+            စမ်းမည်: 4,500,000 (သိန်း ၅၀ အောက်)
+          </button>
+          <button onclick="quickTestMayRule(5000001)" class="bg-brandTeal hover:bg-brandTealDark text-white text-[11px] font-bold px-2.5 py-2 rounded-xl transition shadow-xs">
+            စမ်းမည်: 5,000,001 (သိန်း ၅၀ ကျော်)
+          </button>
+        </div>
       </div>
-    </section>
-  </div>
 
-  <div class="modal-bg" id="cfgModal">
-    <div class="modal">
-      <h3>Firebase Config ထည့်ရန်</h3>
-      <textarea id="cfgInput" rows="8" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
-      <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
-        <button class="btn" onclick="closeConfig()">ပိတ်မည်</button>
-        <button class="btn btn-pri" onclick="saveConfig()">Connect Live</button>
+      <!-- Staff Payroll Cards Grid -->
+      <div id="staffPayrollList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+      <!-- Add Advance Form + Safe Void/Undo Ledger -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Form: Add Staff Advance -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-brandSky/80 space-y-3">
+          <div class="border-b border-slate-100 pb-2">
+            <h2 class="font-bold text-base text-brandTeal">💸 ကြိုထုတ်ငွေ မှတ်မည် (Staff Cash Advance)</h2>
+            <p class="text-[11px] text-slate-500">ပိုက်ဆံပြတ်၍ ကြိုထုတ်ငွေများကိုသာ လကုန်လစာထဲမှ ပြန်နှုတ်ပါမည်</p>
+          </div>
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">ဝန်ထမ်း ရွေးပါ</label>
+                <select id="advStaffSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-brandTeal"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">ရက်စွဲ (Date)</label>
+                <input id="advDateInput" type="date" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">ကြိုထုတ်ပမာဏ (Ks)</label>
+                <input id="advAmountInput" type="number" step="5000" min="1000" placeholder="ဥပမာ - 50000" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">မှတ်ချက် (Note)</label>
+                <input id="advNoteInput" type="text" placeholder="ဥပမာ - လမ်းစရိတ်" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm" />
+              </div>
+            </div>
+            <button onclick="addStaffAdvance()" class="w-full bg-brandTeal hover:bg-brandTealDark active:scale-[0.99] text-white font-bold py-2.5 rounded-xl shadow-xs text-xs sm:text-sm transition">
+              + ကြိုထုတ်ငွေ စာရင်းသွင်းမည်
+            </button>
+          </div>
+        </div>
+
+        <!-- Safe Void / Undo Advance Ledger -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-brandSky/80 space-y-2.5 flex flex-col">
+          <div class="border-b border-slate-100 pb-2">
+            <h2 class="font-bold text-base text-brandTeal">📒 ကြိုထုတ်ငွေ မှတ်တမ်း (Safe Void & Undo)</h2>
+            <p class="text-[11px] text-slate-500">မှားရိုက်မိပါက <b>Safe Void</b> ဖြင့် ပယ်ဖျက်နိုင်ပြီး၊ Void မှားနှိပ်မိပါက <b>Undo Void</b> ဖြင့် ပြန်ဖော်နိုင်ပါသည်</p>
+          </div>
+          <div id="advancesLedgerList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyCKvxyjEwpHOQSw_a_NuKOvgHBST7oUOhg",
-      authDomain: "shinthantmaybeautyheaven-fe1f5.firebaseapp.com",
-      projectId: "shinthantmaybeautyheaven-fe1f5",
-      storageBucket: "shinthantmaybeautyheaven-fe1f5.firebasestorage.app",
-      messagingSenderId: "836431350834",
-      appId: "1:836431350834:web:68fdfec622084e1449c02b",
-      measurementId: "G-WZLH026SPS"
-    };
-
-    const DEFAULT_STAFF = [
-      { id: "may", name: "May Yee Ywal", role: "Hairstylist", type: "may_tiered", base: 400000, pct: 0.20, threshold: 5000000, guarantee: 1000000, sales: 0 },
-      { id: "zwe", name: "Zwe Min Khant", role: "Assistant", type: "base_pct", base: 300000, pct: 0.15, sales: 0 },
-      { id: "ktwel", name: "K-Twel", role: "Hair Assistant", type: "base_pct", base: 250000, pct: 0.10, sales: 0 },
-      { id: "thazin", name: "Tha Zin", role: "Nail", type: "base_pct", base: 300000, pct: 0.15, sales: 0 }
-    ];
-
-    let db = null, staff = [], advances = [], customers = [];
-
-    window.setTab = (t) => {
-      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
-      ["payroll","crm","exp"].forEach(id => document.getElementById("tab-"+id).classList.toggle("hidden", id !== t));
-    };
-    window.openConfig = () => {
-      document.getElementById("cfgInput").value = localStorage.getItem("stm_fb_cfg") || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
-      document.getElementById("cfgModal").classList.add("open");
-    };
-    window.closeConfig = () => document.getElementById("cfgModal").classList.remove("open");
-
-    window.saveConfig = () => {
-      const raw = document.getElementById("cfgInput").value.trim();
-      const match = raw.match(/\{[\s\S]*\}/);
-      if (!match) return alert("firebaseConfig JSON/Object မမှန်ပါ");
-      const jsonStr = match[0].replace(/(\w+)\s*:/g, '"$1":').replace(/'/g, '"');
-      const cfg = JSON.parse(jsonStr);
-      localStorage.setItem("stm_fb_cfg", JSON.stringify(cfg));
-      closeConfig();
-      connectFirebase(cfg);
-    };
-
-    function calcGross(s) {
-      if (s.type === "may_tiered") {
-        const comm = (s.sales || 0) * s.pct;
-        return (s.sales || 0) > s.threshold ? s.base + comm : s.guarantee;
-      }
-      return (s.base || 0) + (s.sales || 0) * (s.pct || 0);
-    }
-
-    function render() {
-      const sel = document.getElementById("advStaff");
-      sel.innerHTML = staff.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
-
-      document.getElementById("staffList").innerHTML = staff.map(s => {
-        const advSum = advances.filter(a => a.staffId === s.id && !a.voided).reduce((sum,a)=>sum+Number(a.amount||0),0);
-        const gross = calcGross(s);
-        return `<div class="card">
-          <div class="row"><strong>${s.name}</strong><span>${s.role}</span></div>
-          <div class="row"><span>Sales</span><span>${Number(s.sales||0).toLocaleString()} Ks</span></div>
-          <div class="row"><span>Gross (Benefit မနုတ်)</span><strong>${Math.round(gross).toLocaleString()} Ks</strong></div>
-          <div class="row"><span>Advance နှုတ်ပြီး</span><strong>${Math.round(gross - advSum).toLocaleString()} Ks</strong></div>
-        </div>`;
-      }).join("");
-
-      document.getElementById("advList").innerHTML = advances.map(a => {
-        const st = staff.find(x => x.id === a.staffId);
-        return `<div class="row">
-          <div>${st ? st.name : a.staffId}: ${Number(a.amount).toLocaleString()} Ks ${a.voided ? '<b style="color:#b91c1c">[VOID]</b>' : ''}</div>
-          <button class="btn btn-warn" onclick="toggleVoid('${a.id}', ${!!a.voided})">${a.voided ? 'Undo Void' : 'Safe Void'}</button>
-        </div>`;
-      }).join("") || "<small>မှတ်တမ်းမရှိသေးပါ</small>";
-
-      document.getElementById("custList").innerHTML = customers.map(c => {
-        const stamps = Number(c.stamps || 0);
-        const free = Number(c.freeWash || 0);
-        return `<div class="card">
-          <div class="row"><strong>${c.name}</strong><span>${c.segment.toUpperCase()} • ${c.phone}</span></div>
-          <div class="row"><span>8-Stamp Card: <b>${stamps}/8</b> • Free: <b>${free}</b></span>
+      <!-- Add New Staff Member Setup -->
+      <details class="bg-white rounded-3xl p-4 shadow-sm border border-brandSky/80">
+        <summary class="cursor-pointer font-bold text-sm text-brandTeal flex items-center justify-between">
+          <span>➕ ဝန်ထမ်းအသစ် ထပ်တိုးရန် (Staff Master Setup)</span>
+          <span class="text-xs bg-brandSkyLight px-2.5 py-1 rounded-full">နှိပ်၍ဖွင့်ရန် ▼</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-100 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <button class="btn btn-ok" onclick="addStamp('${c.id}', ${stamps}, ${free})">+1</button>
-              <button class="btn btn-warn" onclick="undoStamp('${c.id}', ${stamps})">Undo</button>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ဝန်ထမ်း အမည်</label>
+              <input id="newStaffName" type="text" placeholder="ဥပမာ - Su Su" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ရာထူး (Job Title)</label>
+              <input id="newStaffRole" type="text" placeholder="ဥပမာ - Facial Specialist" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">အခြေခံလစာ (Base Ks)</label>
+              <input id="newStaffBase" type="number" step="10000" value="250000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Service Commission (%)</label>
+              <input id="newStaffPct" type="number" min="0" max="100" value="10" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">ထမင်းဟင်း ဆိုင်စရိတ် (Ks)</label>
+              <input id="newStaffMeal" type="number" step="500" value="146500" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">အခန်း/မီး/WiFi ဆိုင်စရိတ် (Ks)</label>
+              <input id="newStaffHousing" type="number" step="5000" value="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
             </div>
           </div>
-        </div>`;
-      }).join("");
+          <button onclick="addNewStaffMember()" class="bg-brandTeal hover:bg-brandTealDark text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition">
+            ✅ ဝန်ထမ်းစာရင်းထဲ ထည့်သွင်းမည်
+          </button>
+        </div>
+      </details>
+
+    </section>
+
+    <!-- ********************************************************* -->
+    <!-- TAB 2: CUSTOMER CRM (8-STAMP WASH CARD) & PAYMENT VOID    -->
+    <!-- ********************************************************* -->
+    <section id="tab-crm" class="hidden space-y-4">
+
+      <!-- Customer Search & Register -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-brandSky/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h2 class="font-bold text-base text-brandTeal">👥 ဖောက်သည် CRM & ခေါင်းလျှော် ၈ ကြိမ်ကတ် (0/8 → 8/8)</h2>
+            <p class="text-[11px] text-slate-500">ဖုန်းနံပါတ်ဖြင့် ရှာဖွေပါ သို့မဟုတ် ကတ်ဟောင်းလက်ကျန်ဖြင့် အသစ်မှတ်ပုံတင်ပါ</p>
+          </div>
+          <button onclick="toggleNewCustomerForm()" class="bg-brandTeal hover:bg-brandTealDark text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition">
+            + ဖောက်သည်အသစ် / Member မှတ်မည်
+          </button>
+        </div>
+
+        <!-- Register New Customer / Member Form -->
+        <div id="newCustomerFormBox" class="hidden bg-brandSkyLight/65 rounded-2xl p-3.5 border border-brandSky space-y-2.5 animate-pop">
+          <h3 class="text-xs font-bold text-brandTeal">📝 ဖောက်သည်အသစ် (သို့) Member မှတ်ပုံတင်ရန်</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">ဖုန်းနံပါတ် (Unique Key) *</label>
+              <input id="regCustPhone" type="tel" placeholder="ဥပမာ - 09771234567" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">ဖောက်သည် အမည် *</label>
+              <input id="regCustName" type="text" placeholder="ဥပမာ - မေသက်ထား" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">အမျိုးအစား (Segment)</label>
+              <select id="regCustSegment" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-brandTeal">
+                <option value="new">🆕 New Customer (ပထမဆုံးအကြိမ်)</option>
+                <option value="old">⭐ Old Customer (ပုံမှန်ဖောက်သည်)</option>
+                <option value="member">💎 Member (VIP အဖွဲ့ဝင်)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Member Card No. (Member ဖြစ်လျှင်)</label>
+              <input id="regCustMemberNo" type="text" placeholder="ဥပမာ - STM-VIP-005" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">စက္ကူကတ်ဟောင်း လက်ကျန် (0 မှ 7 အထိ)</label>
+              <input id="regCustInitialStamps" type="number" min="0" max="7" value="0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-brandTeal" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">ဆေးနံပါတ် / မှတ်ချက် (Formula)</label>
+              <input id="regCustFormula" type="text" placeholder="ဥပမာ - L'Oreal 6.1 + Keratin" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="toggleNewCustomerForm()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-white">ပိတ်မည်</button>
+            <button type="button" onclick="registerNewCustomer()" class="bg-brandTeal hover:bg-brandTealDark text-white font-bold px-4 py-2 rounded-xl text-xs shadow-xs">
+              ✅ ဖောက်သည် သိမ်းဆည်းမည်
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Pills -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="crmSearchBox" type="text" oninput="renderCustomerSection()" placeholder="🔍 ဖုန်းနံပါတ်၊ နာမည် သို့မဟုတ် Member No ဖြင့် ရှာပါ..." class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-brandTeal" />
+          <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold shrink-0">
+            <button onclick="setCrmFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-lg bg-brandTeal text-white">အားလုံး</button>
+            <button onclick="setCrmFilter('member')" id="filter-member" class="px-2.5 py-1 rounded-lg text-slate-600">💎 Member</button>
+            <button onclick="setCrmFilter('old')" id="filter-old" class="px-2.5 py-1 rounded-lg text-slate-600">⭐ Old</button>
+            <button onclick="setCrmFilter('new')" id="filter-new" class="px-2.5 py-1 rounded-lg text-slate-600">🆕 New</button>
+          </div>
+        </div>
+
+        <!-- Customer Selector Pills -->
+        <div id="customerPillList" class="flex flex-wrap gap-2 pt-1"></div>
+      </div>
+
+      <!-- Active Selected Customer Workspace (8-Wash Card + History) -->
+      <div id="selectedCustomerWorkspace" class="space-y-4"></div>
+
+      <!-- Compact 6-Payment Methods & Safe Void / Undo Void Practice Box -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-brandSky/80 space-y-3">
+        <div class="border-b border-slate-100 pb-2">
+          <h3 class="font-bold text-base text-brandTeal">🧾 Payment ၆ မျိုး & Safe Void / Undo စမ်းသပ်ခန်း</h3>
+          <p class="text-[11px] text-slate-500">ဘောင်ချာမှားဖြတ်မိပါက <b>Safe Void</b> (အကြောင်းပြချက်ဖြင့် ပယ်ဖျက်ခြင်း) နှင့် <b>Undo Void</b> (မှားနှိပ်မိပါက ပြန်ဖော်ခြင်း) ကို လက်တွေ့စမ်းသပ်ကြည့်နိုင်ပါသည်</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-brandSkyLight/50 p-3 rounded-2xl border border-brandSky/70">
+          <select id="testInvPaymentMethod" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-brandTeal">
+            <option value="Cash">💵 Cash (ငွေသား)</option>
+            <option value="KPay">📱 KPay</option>
+            <option value="WavePay">📲 WavePay</option>
+            <option value="AYA Pay">🏦 AYA Pay</option>
+            <option value="စရံပေး (Deposit)">🔖 စရံပေး (Deposit)</option>
+            <option value="အကြွေး (Credit)">📝 အကြွေး (Credit)</option>
+          </select>
+          <input id="testInvAmount" type="number" step="1000" value="35000" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold" />
+          <input id="testInvNote" type="text" value="ဆံပင်ဆေးဆိုး (May Yee Ywal)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+          <button onclick="createTestInvoice()" class="bg-brandTeal hover:bg-brandTealDark text-white font-bold py-2 px-3 rounded-xl text-xs shadow-xs transition">
+            + စမ်းသပ်ဘောင်ချာ ဖြတ်မည်
+          </button>
+        </div>
+
+        <div id="testInvoicesList" class="space-y-2"></div>
+      </div>
+
+    </section>
+
+    <!-- ********************************************************* -->
+    <!-- TAB 3: VERIFICATION CHECKLIST & SCHEMA STATUS             -->
+    <!-- ********************************************************* -->
+    <section id="tab-schema" class="hidden space-y-4">
+
+      <!-- Schema Ready for Firebase Live Banner (Unlocks at 4/4) -->
+      <div id="schemaReadyBanner" class="hidden bg-emerald-600 text-white rounded-3xl p-4 shadow-md space-y-1 animate-pop">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎉</span>
+          <h2 class="font-extrabold text-base">Schema Ready for Firebase Live!</h2>
+        </div>
+        <p class="text-xs text-emerald-100">စည်းမျဉ်း ၄ ချက်လုံး စမ်းသပ်စစ်ဆေးပြီး မှန်ကန်ပါပြီ။ နောက်တစ်ဆင့်အနေဖြင့် Notes ထဲမှ <code>firebaseConfig</code> ထည့်ပြီး Live Database နှင့် စတင်ချိတ်ဆက်နိုင်ပါပြီ။</p>
+      </div>
+
+      <!-- Verification Checklist -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-brandSky/80 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <div>
+            <h2 class="font-bold text-base text-brandTeal">✅ Phase A စည်းမျဉ်းစစ်ဆေးချက် (Verification Checklist)</h2>
+            <p class="text-[11px] text-slate-500">အောက်ပါ (၄) ချက်လုံး စမ်းသပ်ပြီးပါက အလိုအလျောက် အမှန်ခြစ်ပြပါမည်</p>
+          </div>
+          <span id="checklistScoreText" class="text-xs font-extrabold bg-brandSkyLight text-brandTeal px-3 py-1 rounded-full">0 / 4 ပြီးစီး</span>
+        </div>
+        <div id="verificationChecklistContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- Clean Frozen Schema Viewer -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-brandSky/80 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-sm text-brandTeal">🗄️ အတည်ပြုပြီး Data Structure (Updated Rules)</h2>
+            <p class="text-[11px] text-slate-500">ထမင်း/အခန်းစရိတ် ခွဲထုတ်မှု၊ 8-Stamp Card နှင့် Safe Void/Undo ပါဝင်ပြီး</p>
+          </div>
+          <button onclick="copySchemaJson()" class="bg-brandSkyLight hover:bg-brandTeal hover:text-white text-brandTeal text-xs font-bold px-3 py-1.5 rounded-xl transition">
+            📋 Copy JSON
+          </button>
+        </div>
+        <pre id="schemaJsonViewer" class="bg-slate-900 text-emerald-300 text-[11px] font-mono p-3.5 rounded-2xl overflow-x-auto max-h-72 leading-relaxed"></pre>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- BOTTOM TRANSPARENT SYSTEM AUDIT LOG DRAWER                -->
+    <!-- ========================================================= -->
+    <details class="bg-white rounded-3xl p-4 shadow-sm border border-brandSky/80">
+      <summary class="cursor-pointer font-bold text-xs sm:text-sm text-brandTeal flex items-center justify-between">
+        <span>📜 စနစ်တစ်ခုလုံး၏ လုပ်ဆောင်ချက် မှတ်တမ်း (Transparent Audit Trail - <span id="globalAuditCount">0</span>)</span>
+        <span class="text-xs bg-brandSkyLight px-2.5 py-1 rounded-full">ကြည့်ရန် ▼</span>
+      </summary>
+      <div id="globalAuditLogList" class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5 max-h-56 overflow-y-auto text-xs"></div>
+    </details>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- SAFE CONFIRMATION MODAL (PREVENTS ACCIDENTAL CLICKS)      -->
+  <!-- ========================================================= -->
+  <div id="confirmActionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-brandSky animate-pop">
+      <div id="confirmModalHeader" class="bg-brandTeal text-white p-4 flex items-center justify-between">
+        <h3 id="confirmModalTitle" class="font-bold text-base">အတည်ပြုချက် တောင်းခံခြင်း</h3>
+        <button onclick="closeConfirmModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p id="confirmModalMessage" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+        <div id="confirmReasonBox" class="hidden space-y-1">
+          <label class="block text-xs font-bold text-slate-600">ပယ်ဖျက်ရသည့် အကြောင်းပြချက် (Audit Log အတွက် မဖြစ်မနေဖြည့်ပါ):</label>
+          <select id="confirmReasonSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800">
+            <option value="မှားရိုက်မိ၍ (Data Entry Mistake)">မှားရိုက်မိ၍ (Data Entry Mistake)</option>
+            <option value="ငွေပေးချေမှု ပုံစံပြောင်းလဲ၍ (Payment Method Changed)">ငွေပေးချေမှု ပုံစံပြောင်းလဲ၍</option>
+            <option value="ဧည့်သည် အစီအစဉ်ပြောင်းလဲ၍ (Customer Cancelled)">ဧည့်သည် အစီအစဉ်ပြောင်းလဲ၍</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeConfirmModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs sm:text-sm">
+            မလုပ်တော့ပါ (Cancel)
+          </button>
+          <button type="button" id="confirmModalSubmitBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-xs">
+            အတည်ပြုမည်
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC (ZERO-ERROR ACCOUNTING & AUDITABLE)      -->
+  <!-- ========================================================= -->
+  <script>
+    const DEFAULT_PROTOTYPE_DATA = {
+      staff: [
+        {
+          id: 'st_may',
+          name: 'May Yee Ywal',
+          role: 'Hairstylist',
+          payRuleType: 'may_tiered',
+          baseSalary: 0,
+          commissionPct: 20,
+          thresholdSales: 5000000,
+          guaranteeAmount: 1000000,
+          tieredBase: 400000,
+          // Salon Expenses / Benefits ONLY (NEVER deducted from staff salary)
+          salonMealBenefit: 146500,
+          salonHousingBenefit: 0,
+          salonBenefitNote: 'ထမင်းဟင်း 146,500 Ks + အခန်း (ဆိုင်စရိတ်)',
+          simulatedSales: 4500000,
+        },
+        {
+          id: 'st_zwe',
+          name: 'Zwe Min Khant',
+          role: 'Assistant / Ops',
+          payRuleType: 'base_plus_pct',
+          baseSalary: 300000,
+          commissionPct: 15,
+          thresholdSales: 0,
+          guaranteeAmount: 0,
+          tieredBase: 0,
+          salonMealBenefit: 146500,
+          salonHousingBenefit: 135000,
+          salonBenefitNote: 'ထမင်းဟင်း 146,500 Ks + အခန်း/မီး/ရေ/WiFi 135,000 Ks (ဆိုင်စရိတ်)',
+          simulatedSales: 1200000,
+        },
+        {
+          id: 'st_ktwel',
+          name: 'K-Twel',
+          role: 'Hair Assistant',
+          payRuleType: 'base_plus_pct',
+          baseSalary: 250000,
+          commissionPct: 10,
+          thresholdSales: 0,
+          guaranteeAmount: 0,
+          tieredBase: 0,
+          salonMealBenefit: 146500,
+          salonHousingBenefit: 0,
+          salonBenefitNote: 'ထမင်းဟင်း 146,500 Ks + အခန်း (ဆိုင်စရိတ်)',
+          simulatedSales: 800000,
+        },
+        {
+          id: 'st_thazin',
+          name: 'Tha Zin',
+          role: 'Nail Artist',
+          payRuleType: 'base_plus_pct',
+          baseSalary: 300000,
+          commissionPct: 15,
+          thresholdSales: 0,
+          guaranteeAmount: 0,
+          tieredBase: 0,
+          salonMealBenefit: 124650,
+          salonHousingBenefit: 0,
+          salonBenefitNote: 'ထမင်းဟင်း 124,650 Ks + အခန်း (ဆိုင်စရိတ်)',
+          simulatedSales: 1000000,
+        },
+      ],
+      staff_advances: [
+        {
+          id: 'adv_101',
+          staffId: 'st_zwe',
+          staffName: 'Zwe Min Khant',
+          date: '2026-12-15',
+          amount: 50000,
+          note: 'လလယ် ကြိုထုတ်ငွေ',
+          status: 'open',
+          voidReason: '',
+        },
+      ],
+      customers: [
+        {
+          phone: '0977112233',
+          name: 'မသီတာ',
+          segment: 'old',
+          memberCardNo: '',
+          visitCount: 5,
+          totalSpent: 78000,
+          lastVisitAt: '2026-12-18 02:30 PM',
+          formulaNotes: "L'Oreal 7.1 Ash Blonde + 6% Oxidant (ဆံပင်အဖျားခြောက်တတ်သည်)",
+          loyalty: {
+            stamps: 4, // 4/8 from paper card migration
+            freeWashCredits: 0,
+            migratedFromPaper: true,
+          },
+          logs: [
+            {
+              id: 'log_1',
+              date: '2026-12-18 02:30 PM',
+              type: 'Opening Migration',
+              detail: 'စက္ကူကတ်ဟောင်းမှ လက်ကျန် 4/8 ကြိမ် စတင်ထည့်သွင်းသည် (Sales မထိခိုက်)',
+            },
+            {
+              id: 'log_2',
+              date: '2026-12-10 11:00 AM',
+              type: 'Service History',
+              detail: 'ဆံပင်ဆေးဆိုး (Color) - 35,000 Ks (May Yee Ywal)',
+            },
+          ],
+        },
+        {
+          phone: '0944556677',
+          name: 'ဒေါ်နွယ်နီအောင်',
+          segment: 'member',
+          memberCardNo: 'STM-VIP-001',
+          visitCount: 9,
+          totalSpent: 245000,
+          lastVisitAt: '2026-12-20 04:15 PM',
+          formulaNotes: 'VIP Member • Organic Keratin Spa + Gel Nail #12',
+          loyalty: {
+            stamps: 7, // 1 more stamp unlocks 8/8 Free!
+            freeWashCredits: 0,
+            migratedFromPaper: true,
+          },
+          logs: [
+            {
+              id: 'log_3',
+              date: '2026-12-20 04:15 PM',
+              type: 'Wash Stamp',
+              detail: 'ခေါင်းလျှော် + ပေါင်းတင် (+1 Stamp → 7/8)',
+            },
+          ],
+        },
+        {
+          phone: '0925008899',
+          name: 'မခင်ရတနာ',
+          segment: 'new',
+          memberCardNo: '',
+          visitCount: 1,
+          totalSpent: 8000,
+          lastVisitAt: '2026-12-21 10:30 AM',
+          formulaNotes: 'ပထမဆုံးအကြိမ် ခေါင်းလျှော်လာသူ',
+          loyalty: {
+            stamps: 1,
+            freeWashCredits: 0,
+            migratedFromPaper: false,
+          },
+          logs: [
+            {
+              id: 'log_4',
+              date: '2026-12-21 10:30 AM',
+              type: 'Wash Stamp',
+              detail: 'ခေါင်းလျှော် (+1 Stamp → 1/8)',
+            },
+          ],
+        },
+      ],
+      test_invoices: [
+        {
+          id: 'INV-1001',
+          time: '10:15 AM',
+          method: 'KPay',
+          amount: 35000,
+          note: 'ဆံပင်ဆေးဆိုး (May Yee Ywal)',
+          status: 'paid',
+          voidReason: '',
+        },
+      ],
+      globalAuditLogs: [
+        {
+          time: '08:30 AM',
+          action: 'System Init',
+          detail: 'Phase A စည်းမျဉ်းအသစ်များ (ဆိုင်စရိတ်ခွဲထုတ်မှု + 8-Stamp Card + Safe Void/Undo) စတင်ဖွင့်လှစ်သည်',
+        },
+      ],
+      verificationFlags: {
+        mayUnder50Tested: false,
+        mayOver50Tested: false,
+        advanceTested: false,
+        loyalty8WashTested: false,
+        voidAndUndoTested: false,
+      },
+    };
+
+    let state = loadProtoState();
+    let selectedCustomerPhone = state.customers[0]?.phone || '';
+    let crmSegmentFilter = 'all';
+    let pendingConfirmCallback = null;
+
+    function loadProtoState() {
+      try {
+        const raw = localStorage.getItem('stm_phase_a_updated_v2');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_PROTOTYPE_DATA));
     }
 
-       window.seedStaff = async () => {
-      if (!db) return alert("Firebase အရင်ချိတ်ပါ");
-      if (staff.length > 0 && !confirm("Firestore ထဲမှာ ဝန်ထမ်းစာရင်း ရှိနေပါတယ်။ ထပ် Seed လုပ်မှာ သေချာလား?")) return;
-      for (const s of DEFAULT_STAFF) await setDoc(doc(db, "staff", s.id), s, { merge: true });
-    };
-    window.addAdvance = async () => {
-      if (!db) return alert("Firebase အရင်ချိတ်ပါ");
-      const staffId = document.getElementById("advStaff").value;
-      const amount = Number(document.getElementById("advAmt").value || 0);
-      const note = document.getElementById("advNote").value.trim();
-      if (!amount) return;
-      await addDoc(collection(db, "staff_advances"), { staffId, amount, note, voided: false, createdAt: Date.now() });
-      document.getElementById("advAmt").value = "";
-    };
-    window.toggleVoid = async (id, current) => {
-      if (!current && !confirm("ဒီ Advance ကို Safe Void လုပ်မှာ သေချာလား?")) return;
-      await updateDoc(doc(db, "staff_advances", id), { voided: !current });
-    };
-    window.saveCustomer = async () => {
-      if (!db) return alert("Firebase အရင်ချိတ်ပါ");
-      const name = document.getElementById("cName").value.trim();
-      const phone = document.getElementById("cPhone").value.trim();
-      const segment = document.getElementById("cSeg").value;
-      const stamps = Math.max(0, Math.min(8, Number(document.getElementById("cStamp").value || 0)));
-      if (!name || !phone) return;
-      const existing = customers.find(x => x.id === phone || x.phone === phone);
-      const prevFree = Number(existing?.freeWash || 0);
-      const nextFree = stamps === 8 ? Math.max(prevFree, 1) : prevFree;
-      await setDoc(doc(db, "customers", phone), {
+    function saveProtoState() {
+      try {
+        localStorage.setItem('stm_phase_a_updated_v2', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function resetPrototypeData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_PROTOTYPE_DATA));
+      selectedCustomerPhone = state.customers[0]?.phone || '';
+      saveProtoState();
+      refreshAll();
+      showToast('🔄 ဒေတာအားလုံး အစမှ ပြန်စလိုက်ပါပြီ');
+    }
+
+    function showToast(msg, icon = '✅') {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2800);
+    }
+
+    function logGlobalAudit(action, detail) {
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.globalAuditLogs.unshift({ time, action, detail });
+    }
+
+    function fmtKs(num) {
+      return Number(num || 0).toLocaleString('en-US') + ' Ks';
+    }
+
+    // =========================================================
+    // SAFE CONFIRMATION MODAL (ANTI-ACCIDENTAL CLICK GUARD)
+    // =========================================================
+    function openConfirmModal({ title, message, requireReason = false, confirmLabel = 'အတည်ပြုမည်', confirmColor = 'bg-rose-600 hover:bg-rose-700', onConfirm }) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const reasonBox = document.getElementById('confirmReasonBox');
+      reasonBox.classList.toggle('hidden', !requireReason);
+
+      const submitBtn = document.getElementById('confirmModalSubmitBtn');
+      submitBtn.textContent = confirmLabel;
+      submitBtn.className = `flex-1 ${confirmColor} text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-xs`;
+
+      pendingConfirmCallback = () => {
+        const reason = requireReason ? document.getElementById('confirmReasonSelect').value : '';
+        closeConfirmModal();
+        onConfirm(reason);
+      };
+
+      submitBtn.onclick = pendingConfirmCallback;
+      const modal = document.getElementById('confirmActionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmActionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    // =========================================================
+    // NAVIGATION SWITCHER
+    // =========================================================
+    function switchPhaseTab(tab) {
+      ['payroll', 'crm', 'schema'].forEach((t) => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`navBtn-${t}`);
+        if (t === tab) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-brandTeal', 'shadow');
+          btn.classList.remove('text-white/85', 'hover:bg-white/10');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-brandTeal', 'shadow');
+          btn.classList.add('text-white/85', 'hover:bg-white/10');
+        }
+      });
+      refreshAll();
+    }
+
+    // =========================================================
+    // TAB 1: PAYROLL (BENEFITS = SALON EXPENSE, NOT DEDUCTED)
+    // =========================================================
+    function calculateStaffPayroll(st) {
+      const sales = Math.max(0, Number(st.simulatedSales) || 0);
+      let grossEarnings = 0;
+      let ruleBreakdownText = '';
+
+      if (st.payRuleType === 'may_tiered') {
+        if (sales <= st.thresholdSales) {
+          grossEarnings = st.guaranteeAmount;
+          const rawComm = Math.round((sales * st.commissionPct) / 100);
+          ruleBreakdownText = `သိန်း ၅၀ အောက်/တိတိ (20% = ${fmtKs(rawComm)}) → အာမခံလစာ ${fmtKs(st.guaranteeAmount)}`;
+          if (sales === 4500000) state.verificationFlags.mayUnder50Tested = true;
+        } else {
+          const comm = Math.round((sales * st.commissionPct) / 100);
+          grossEarnings = st.tieredBase + comm;
+          ruleBreakdownText = `သိန်း ၅၀ ကျော်ပြီ → အခြေခံ ${fmtKs(st.tieredBase)} + 20% (${fmtKs(comm)})`;
+          if (sales >= 5000001) state.verificationFlags.mayOver50Tested = true;
+        }
+      } else {
+        const comm = Math.round((sales * st.commissionPct) / 100);
+        grossEarnings = st.baseSalary + comm;
+        ruleBreakdownText = `အခြေခံ ${fmtKs(st.baseSalary)} + ${st.commissionPct}% (${fmtKs(comm)})`;
+      }
+
+      // ONLY open cash advances are deducted from staff salary!
+      const openAdvances = state.staff_advances
+        .filter((a) => a.staffId === st.id && a.status === 'open')
+        .reduce((sum, a) => sum + Number(a.amount || 0), 0);
+
+      const netPayable = grossEarnings - openAdvances;
+
+      return {
+        sales,
+        grossEarnings,
+        ruleBreakdownText,
+        openAdvances,
+        netPayable,
+      };
+    }
+
+    function updateSimulatedSales(staffId, val) {
+      const st = state.staff.find((s) => s.id === staffId);
+      if (!st) return;
+      st.simulatedSales = Math.max(0, Number(val) || 0);
+      saveProtoState();
+      refreshAll();
+    }
+
+    function quickTestMayRule(amount) {
+      const may = state.staff.find((s) => s.id === 'st_may');
+      if (may) {
+        may.simulatedSales = amount;
+        logGlobalAudit('May Rule Test', `May Yee Ywal ရောင်းအား ${fmtKs(amount)} ဖြင့် လစာတွက်ချက်မှု စမ်းသပ်သည်`);
+        saveProtoState();
+        refreshAll();
+        showToast(
+          amount <= 5000000
+            ? `May Yee Ywal ရောင်းအား ${fmtKs(amount)} → အာမခံလစာ 1,000,000 Ks တွက်ပြထားပါသည်`
+            : `May Yee Ywal ရောင်းအား ${fmtKs(amount)} → 400,000 + 20% = 1,400,000 Ks ပြောင်းတွက်ပြထားပါသည်`
+        );
+      }
+    }
+
+    function renderPayrollTab() {
+      // 1. Render Salon Benefits / Expenses Summary
+      let totalBenefit = 0;
+      document.getElementById('salonBenefitsGrid').innerHTML = state.staff
+        .map((st) => {
+          const stBenefit = (Number(st.salonMealBenefit) || 0) + (Number(st.salonHousingBenefit) || 0);
+          totalBenefit += stBenefit;
+          return `
+            <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-200 flex items-center justify-between gap-2">
+              <div>
+                <p class="font-bold text-slate-800">${st.name}</p>
+                <p class="text-[11px] text-slate-500">${st.salonBenefitNote}</p>
+              </div>
+              <span class="font-extrabold text-brandTeal shrink-0">${fmtKs(stBenefit)}</span>
+            </div>
+          `;
+        })
+        .join('');
+      document.getElementById('totalSalonBenefitCost').textContent = fmtKs(totalBenefit);
+
+      // 2. Render Staff Salary Cards
+      const container = document.getElementById('staffPayrollList');
+      container.innerHTML = state.staff
+        .map((st) => {
+          const calc = calculateStaffPayroll(st);
+          const isMayOver = st.payRuleType === 'may_tiered' && calc.sales > st.thresholdSales;
+          return `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border ${
+            isMayOver ? 'border-emerald-400 ring-2 ring-emerald-100' : 'border-brandSky/80'
+          } space-y-3 flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+                <div>
+                  <h3 class="font-bold text-base text-slate-800">${st.name}</h3>
+                  <p class="text-xs text-brandTeal font-bold">${st.role}</p>
+                </div>
+                <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${
+                  st.payRuleType === 'may_tiered'
+                    ? isMayOver
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-amber-100 text-amber-800'
+                    : 'bg-brandSkyLight text-brandTeal'
+                }">
+                  ${
+                    st.payRuleType === 'may_tiered'
+                      ? isMayOver
+                        ? '🚀 သိန်း ၅၀ ကျော် (400k + 20%)'
+                        : '🛡️ အာမခံလစာ (1,000,000)'
+                      : `Base + ${st.commissionPct}%`
+                  }
+                </span>
+              </div>
+
+              <!-- Simulated Monthly Sales Input -->
+              <div class="bg-brandSkyLight/50 rounded-2xl p-2.5 border border-brandSky/70">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">စမ်းသပ် တစ်လတာ Net Service ရောင်းအား (Ks)</label>
+                <input type="number" step="100000" value="${calc.sales}" onchange="updateSimulatedSales('${st.id}', this.value)"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-extrabold text-brandTeal focus:outline-none focus:border-brandTeal" />
+                <p class="text-[11px] text-slate-600 mt-1">${calc.ruleBreakdownText}</p>
+              </div>
+
+              <!-- Clear Accounting Breakdown -->
+              <div class="space-y-1.5 text-xs pt-1">
+                <div class="flex justify-between font-bold text-slate-800">
+                  <span>စုစုပေါင်း လစာ + % (Gross Earnings):</span>
+                  <span class="text-brandTeal">${fmtKs(calc.grossEarnings)}</span>
+                </div>
+                <div class="flex justify-between text-emerald-700 bg-emerald-50/70 px-2 py-1 rounded-lg">
+                  <span>ထမင်း & အခန်း/မီး/WiFi နှုတ်ငွေ:</span>
+                  <span class="font-bold">0 Ks (ဆိုင်က ကျခံပေးသည်)</span>
+                </div>
+                <div class="flex justify-between text-slate-700 px-1">
+                  <span>(-) လအတွင်း ကြိုထုတ်ငွေ (Advances):</span>
+                  <span class="${calc.openAdvances > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">- ${fmtKs(calc.openAdvances)}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Final Net Payable Footer -->
+            <div class="bg-slate-900 text-white rounded-2xl p-3 flex items-center justify-between">
+              <span class="text-xs text-brandSky font-bold">လကုန် အသားတင် ပေးရမည့်ငွေ:</span>
+              <span class="text-base font-extrabold ${calc.netPayable < 0 ? 'text-rose-400' : 'text-emerald-300'}">${fmtKs(calc.netPayable)}</span>
+            </div>
+          </div>
+        `;
+        })
+        .join('');
+
+      // Populate Advance Dropdown
+      const advSel = document.getElementById('advStaffSelect');
+      const prevVal = advSel.value;
+      advSel.innerHTML = state.staff.map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
+      if (prevVal) advSel.value = prevVal;
+
+      const dateInput = document.getElementById('advDateInput');
+      if (!dateInput.value) dateInput.value = '2026-12-22';
+
+      // Render Safe Void / Undo Advance Ledger
+      const ledgerEl = document.getElementById('advancesLedgerList');
+      if (state.staff_advances.length === 0) {
+        ledgerEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">ကြိုထုတ်ငွေ မှတ်တမ်း မရှိသေးပါ</p>`;
+      } else {
+        ledgerEl.innerHTML = state.staff_advances
+          .map(
+            (adv) => `
+            <div class="rounded-2xl p-2.5 border ${
+              adv.status === 'void' ? 'bg-slate-100 border-slate-200' : 'bg-amber-50/70 border-amber-200'
+            } flex items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold ${adv.status === 'void' ? 'text-slate-400 line-through' : 'text-slate-800'}">${adv.staffName}</span>
+                  <span class="text-[10px] text-slate-500">(${adv.date})</span>
+                  ${adv.status === 'void' ? '<span class="bg-rose-100 text-rose-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded">VOIDED</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-600">${adv.note}</p>
+                ${adv.status === 'void' ? `<p class="text-[10px] text-rose-600 italic">ပယ်ဖျက်ရသည့်အကြောင်း: ${adv.voidReason}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-extrabold ${adv.status === 'void' ? 'line-through text-slate-400' : 'text-rose-600'}">${fmtKs(adv.amount)}</span>
+                ${
+                  adv.status === 'open'
+                    ? `<button onclick="promptVoidAdvance('${adv.id}')" class="text-[10px] bg-white border border-rose-300 text-rose-600 hover:bg-rose-600 hover:text-white px-2.5 py-1 rounded-lg font-bold transition">Safe Void</button>`
+                    : `<button onclick="promptUndoVoidAdvance('${adv.id}')" class="text-[10px] bg-brandTeal text-white hover:bg-brandTealDark px-2.5 py-1 rounded-lg font-bold transition">↩ Undo Void</button>`
+                }
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    function addStaffAdvance() {
+      const staffId = document.getElementById('advStaffSelect').value;
+      const date = document.getElementById('advDateInput').value || '2026-12-22';
+      const amount = Number(document.getElementById('advAmountInput').value) || 0;
+      const note = document.getElementById('advNoteInput').value.trim() || 'ကြိုထုတ်ငွေ';
+
+      if (amount <= 0) {
+        showToast('ကြိုထုတ်ငွေ ပမာဏ မှန်ကန်စွာ ထည့်ပါ', '⚠️');
+        return;
+      }
+
+      const st = state.staff.find((s) => s.id === staffId);
+      state.staff_advances.unshift({
+        id: 'adv_' + Date.now(),
+        staffId,
+        staffName: st ? st.name : staffId,
+        date,
+        amount,
+        note,
+        status: 'open',
+        voidReason: '',
+      });
+
+      state.verificationFlags.advanceTested = true;
+      logGlobalAudit('Advance Added', `${st.name} အတွက် ကြိုထုတ်ငွေ ${fmtKs(amount)} (${note}) မှတ်တမ်းတင်သည်`);
+      document.getElementById('advAmountInput').value = '';
+      document.getElementById('advNoteInput').value = '';
+      saveProtoState();
+      refreshAll();
+      showToast(`💸 ${st.name} ကြိုထုတ်ငွေ ${fmtKs(amount)} မှတ်တမ်းတင်ပြီး လစာမှ နှုတ်ပေးထားပါပြီ`);
+    }
+
+    function promptVoidAdvance(advId) {
+      const adv = state.staff_advances.find((a) => a.id === advId);
+      if (!adv) return;
+      openConfirmModal({
+        title: '⚠️ ကြိုထုတ်ငွေ ပယ်ဖျက်ရန် (Safe Void)',
+        message: `${adv.staffName} ၏ ကြိုထုတ်ငွေ ${fmtKs(adv.amount)} ကို ပယ်ဖျက် (VOID) လုပ်မှာ သေချာပါသလား? ပယ်ဖျက်လိုက်ပါက လစာထဲမှ မနှုတ်တော့ဘဲ Audit Log တွင် မှတ်တမ်းကျန်နေပါမည်။`,
+        requireReason: true,
+        confirmLabel: 'ဟုတ်ကဲ့၊ Void လုပ်မည်',
+        onConfirm: (reason) => {
+          adv.status = 'void';
+          adv.voidReason = reason;
+          state.verificationFlags.voidAndUndoTested = true;
+          logGlobalAudit('Advance Voided', `${adv.staffName} ကြိုထုတ်ငွေ ${fmtKs(adv.amount)} ကို Void လုပ်သည် (${reason})`);
+          saveProtoState();
+          refreshAll();
+          showToast('🧾 ကြိုထုတ်ငွေကို Safe Void ပြုလုပ်ပြီးပါပြီ');
+        },
+      });
+    }
+
+    function promptUndoVoidAdvance(advId) {
+      const adv = state.staff_advances.find((a) => a.id === advId);
+      if (!adv) return;
+      openConfirmModal({
+        title: '↩️ Void မှားနှိပ်မိ၍ ပြန်ဖော်ရန် (Undo Void)',
+        message: `${adv.staffName} ၏ ကြိုထုတ်ငွေ ${fmtKs(adv.amount)} ကို မူလအတိုင်း ပြန်လည်အသက်သွင်း (Restore) မှာ သေချာပါသလား?`,
+        requireReason: false,
+        confirmLabel: 'ဟုတ်ကဲ့၊ ပြန်ဖော်မည်',
+        confirmColor: 'bg-brandTeal hover:bg-brandTealDark',
+        onConfirm: () => {
+          adv.status = 'open';
+          adv.voidReason = '';
+          state.verificationFlags.voidAndUndoTested = true;
+          logGlobalAudit('Advance Undo Void', `${adv.staffName} ကြိုထုတ်ငွေ ${fmtKs(adv.amount)} ကို Undo Void ဖြင့် ပြန်ဖော်သည်`);
+          saveProtoState();
+          refreshAll();
+          showToast('✅ ကြိုထုတ်ငွေ မှတ်တမ်းကို မူလအတိုင်း ပြန်ဖော်ပြီးပါပြီ');
+        },
+      });
+    }
+
+    function addNewStaffMember() {
+      const name = document.getElementById('newStaffName').value.trim();
+      const role = document.getElementById('newStaffRole').value.trim() || 'Staff';
+      const baseSalary = Number(document.getElementById('newStaffBase').value) || 0;
+      const commissionPct = Number(document.getElementById('newStaffPct').value) || 0;
+      const meal = Number(document.getElementById('newStaffMeal').value) || 0;
+      const housing = Number(document.getElementById('newStaffHousing').value) || 0;
+
+      if (!name) {
+        showToast('ဝန်ထမ်း အမည် ထည့်ပေးပါ', '⚠️');
+        return;
+      }
+
+      state.staff.push({
+        id: 'st_' + Date.now(),
         name,
+        role,
+        payRuleType: 'base_plus_pct',
+        baseSalary,
+        commissionPct,
+        thresholdSales: 0,
+        guaranteeAmount: 0,
+        tieredBase: 0,
+        salonMealBenefit: meal,
+        salonHousingBenefit: housing,
+        salonBenefitNote: `ထမင်းဟင်း ${fmtKs(meal)} + အခန်း/မီး/WiFi ${fmtKs(housing)} (ဆိုင်စရိတ်)`,
+        simulatedSales: 500000,
+      });
+
+      logGlobalAudit('Staff Added', `ဝန်ထမ်းအသစ် ${name} (${role}) ကို Master Data ထဲ ထည့်သွင်းသည်`);
+      document.getElementById('newStaffName').value = '';
+      document.getElementById('newStaffRole').value = '';
+      saveProtoState();
+      refreshAll();
+      showToast(`✅ ဝန်ထမ်းအသစ် ${name} ထည့်သွင်းပြီးပါပြီ`);
+    }
+
+    // =========================================================
+    // TAB 2: CUSTOMER CRM (8-STAMP WASH CARD) & TEST INVOICES
+    // =========================================================
+    function toggleNewCustomerForm() {
+      document.getElementById('newCustomerFormBox').classList.toggle('hidden');
+    }
+
+    function registerNewCustomer() {
+      const phone = document.getElementById('regCustPhone').value.trim();
+      const name = document.getElementById('regCustName').value.trim();
+      const segment = document.getElementById('regCustSegment').value;
+      const memberCardNo = document.getElementById('regCustMemberNo').value.trim().toUpperCase();
+      const initialStamps = Math.min(7, Math.max(0, Number(document.getElementById('regCustInitialStamps').value) || 0));
+      const formulaNotes = document.getElementById('regCustFormula').value.trim() || 'မှတ်ချက်မရှိသေးပါ';
+
+      if (!phone || !name) {
+        showToast('ဖုန်းနံပါတ်နှင့် အမည် မဖြစ်မနေ ဖြည့်ပါ', '⚠️');
+        return;
+      }
+      if (state.customers.some((c) => c.phone === phone)) {
+        showToast('ဤဖုန်းနံပါတ်ဖြင့် စာရင်းရှိပြီးသား ဖြစ်ပါသည်!', '⚠️');
+        return;
+      }
+
+      const nowStr = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const logs = [];
+      if (initialStamps > 0) {
+        logs.push({
+          id: 'log_' + Date.now(),
+          date: nowStr,
+          type: 'Opening Migration',
+          detail: `စက္ကူကတ်ဟောင်းမှ လက်ကျန် ${initialStamps}/8 ကြိမ် စတင်ထည့်သွင်းသည်`,
+        });
+      }
+
+      state.customers.unshift({
         phone,
+        name,
         segment,
-        stamps,
-        prevStamps: existing?.stamps ?? stamps,
-        freeWash: nextFree
-      }, { merge: true });
-    };
-    window.addStamp = async (id, stamps, free) => {
-      const prev = stamps;
-      const prevFree = Number(free || 0);
-      let next = stamps + 1, nextFree = prevFree;
-      let unlockedFree = false;
-      if (next >= 8) { next = 0; nextFree += 1; unlockedFree = true; }
-      await updateDoc(doc(db, "customers", id), {
-        prevStamps: prev,
-        prevFreeWash: prevFree,
-        lastUnlockedFree: unlockedFree,
-        stamps: next,
-        freeWash: nextFree
+        memberCardNo: segment === 'member' ? memberCardNo || 'STM-VIP-NEW' : memberCardNo,
+        visitCount: segment === 'new' ? 1 : 2,
+        totalSpent: 0,
+        lastVisitAt: nowStr,
+        formulaNotes,
+        loyalty: {
+          stamps: initialStamps,
+          freeWashCredits: 0,
+          migratedFromPaper: initialStamps > 0,
+        },
+        logs,
       });
-    };
-    window.undoStamp = async (id, stamps) => {
-      const c = customers.find(x => x.id === id);
-      if (!c) return;
-      const curFree = Number(c.freeWash || 0);
-      const shouldRevertFree = c.lastUnlockedFree && Number(c.stamps || 0) === 0 && curFree > 0;
-      const nextFree = shouldRevertFree ? curFree - 1 : curFree;
-      const nextStamps = shouldRevertFree ? 7 : (c.prevStamps ?? Math.max(0, stamps - 1));
-      await updateDoc(doc(db, "customers", id), {
-        stamps: nextStamps,
-        freeWash: nextFree,
-        lastUnlockedFree: false
-      });
-    };
 
-    function connectFirebase(cfg) {
-      const app = initializeApp(cfg);
-      db = getFirestore(app);
-      document.getElementById("connStatus").textContent = "🟢 Firebase Live Connected";
-      onSnapshot(collection(db, "staff"), snap => { staff = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
-      onSnapshot(collection(db, "staff_advances"), snap => { advances = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
-      onSnapshot(collection(db, "customers"), snap => { customers = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
+      selectedCustomerPhone = phone;
+      logGlobalAudit('Customer Registered', `${name} (${phone}) [${segment.toUpperCase()}] စာရင်းသွင်းသည် (Initial Card: ${initialStamps}/8)`);
+      document.getElementById('regCustPhone').value = '';
+      document.getElementById('regCustName').value = '';
+      document.getElementById('regCustMemberNo').value = '';
+      document.getElementById('regCustInitialStamps').value = 0;
+      document.getElementById('regCustFormula').value = '';
+      toggleNewCustomerForm();
+      saveProtoState();
+      refreshAll();
+      showToast(`✅ ${name} (${phone}) စာရင်းသွင်းပြီးပါပြီ`);
     }
 
-    const saved = localStorage.getItem("stm_fb_cfg");
-    const activeCfg = saved ? JSON.parse(saved) : DEFAULT_FIREBASE_CONFIG;
-    staff = DEFAULT_STAFF;
-    render();
-    try {
-      connectFirebase(activeCfg);
-    } catch (err) {
-      document.getElementById("connStatus").textContent = "🔴 Connection Error";
-      console.error(err);
+    function setCrmFilter(seg) {
+      crmSegmentFilter = seg;
+      ['all', 'member', 'old', 'new'].forEach((k) => {
+        const b = document.getElementById(`filter-${k}`);
+        if (k === seg) {
+          b.classList.add('bg-brandTeal', 'text-white');
+          b.classList.remove('text-slate-600');
+        } else {
+          b.classList.remove('bg-brandTeal', 'text-white');
+          b.classList.add('text-slate-600');
+        }
+      });
+      renderCustomerSection();
     }
+
+    function selectCustomer(phone) {
+      selectedCustomerPhone = phone;
+      renderCustomerSection();
+    }
+
+    function getSegmentBadge(seg, memberNo) {
+      if (seg === 'member') {
+        return `<span class="bg-purple-100 text-purple-800 border border-purple-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">💎 MEMBER ${memberNo ? `(${memberNo})` : ''}</span>`;
+      }
+      if (seg === 'old') {
+        return `<span class="bg-amber-300 text-slate-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">⭐ OLD CUSTOMER</span>`;
+      }
+      return `<span class="bg-sky-100 text-brandTeal text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">🆕 NEW CUSTOMER</span>`;
+    }
+
+    function renderCustomerSection() {
+      const q = (document.getElementById('crmSearchBox').value || '').toLowerCase().trim();
+      const filtered = state.customers.filter((c) => {
+        const matchesQuery =
+          c.name.toLowerCase().includes(q) ||
+          c.phone.includes(q) ||
+          (c.memberCardNo || '').toLowerCase().includes(q);
+        const matchesSeg = crmSegmentFilter === 'all' || c.segment === crmSegmentFilter;
+        return matchesQuery && matchesSeg;
+      });
+
+      const pillContainer = document.getElementById('customerPillList');
+      pillContainer.innerHTML = filtered
+        .map((c) => {
+          const active = c.phone === selectedCustomerPhone;
+          return `
+          <button type="button" onclick="selectCustomer('${c.phone}')"
+            class="px-3 py-2 rounded-2xl border-2 text-left transition flex items-center gap-2 ${
+              active ? 'border-brandTeal bg-brandSkyLight shadow-xs' : 'border-slate-200 bg-slate-50 hover:border-brandSky'
+            }">
+            <div>
+              <p class="text-xs font-bold text-slate-800">${c.name} <span class="text-slate-500 font-normal">(${c.phone})</span></p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                ${getSegmentBadge(c.segment, c.memberCardNo)}
+                <span class="text-[10px] font-bold text-brandTeal">ကတ်: ${c.loyalty.stamps}/8</span>
+              </div>
+            </div>
+          </button>
+        `;
+        })
+        .join('');
+
+      const activeCust = state.customers.find((c) => c.phone === selectedCustomerPhone) || filtered[0];
+      const workspace = document.getElementById('selectedCustomerWorkspace');
+
+      if (!activeCust) {
+        workspace.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center text-xs text-slate-400">ဖောက်သည် မတွေ့ပါ</div>`;
+        return;
+      }
+
+      const stamps = activeCust.loyalty.stamps;
+      const freeCredits = activeCust.loyalty.freeWashCredits;
+
+      workspace.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- LEFT: 8-VISIT HAIR WASH LOYALTY CARD -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-brandSky/80 space-y-3.5">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-bold text-base text-slate-800">${activeCust.name}</h3>
+                  ${getSegmentBadge(activeCust.segment, activeCust.memberCardNo)}
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">📞 ${activeCust.phone} • လာရောက်မှု: <b>${activeCust.visitCount} ကြိမ်</b></p>
+              </div>
+              <select onchange="changeCustomerSegment('${activeCust.phone}', this.value)" class="rounded-xl border border-slate-300 bg-slate-50 px-2 py-1 text-[11px] font-bold text-brandTeal">
+                <option value="new" ${activeCust.segment === 'new' ? 'selected' : ''}>New</option>
+                <option value="old" ${activeCust.segment === 'old' ? 'selected' : ''}>Old Customer</option>
+                <option value="member" ${activeCust.segment === 'member' ? 'selected' : ''}>Member (VIP)</option>
+              </select>
+            </div>
+
+            <!-- Visual 8-Stamp Hair Wash Card (0/8 to 8/8) -->
+            <div class="bg-gradient-to-br from-brandTeal to-brandTealDark text-white rounded-2xl p-4 space-y-3 shadow-inner">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-[11px] text-brandSky uppercase tracking-wider font-bold">Shin Thant May • 8-Wash Card</p>
+                  <p class="text-sm font-bold">ခေါင်းလျှော် ၈ ကြိမ်လျှင် ၁ ကြိမ် FREE!</p>
+                </div>
+                <span class="bg-white/20 px-2.5 py-1 rounded-xl text-xs font-extrabold">${stamps} / 8 ကြိမ်</span>
+              </div>
+
+              <!-- 8 Stamp Circles (4x2 Grid for Clean Mobile Tap) -->
+              <div class="grid grid-cols-4 gap-2">
+                ${[1, 2, 3, 4, 5, 6, 7, 8]
+                  .map((num) => {
+                    const filled = num <= stamps;
+                    const isEighth = num === 8;
+                    return `
+                    <div class="h-11 rounded-2xl flex items-center justify-center gap-1 border-2 text-xs font-extrabold transition ${
+                      filled
+                        ? 'bg-amber-300 border-amber-200 text-slate-900 shadow'
+                        : isEighth
+                        ? 'bg-white/10 border-dashed border-amber-300 text-amber-200'
+                        : 'bg-white/10 border-white/30 text-white/70'
+                    }">
+                      <span>${filled ? '✓' : isEighth ? '🎁' : num}</span>
+                      <span class="text-[10px]">${isEighth ? 'FREE' : 'ကြိမ်'}</span>
+                    </div>
+                  `;
+                  })
+                  .join('')}
+              </div>
+
+              <!-- Free Wash Credit Banner -->
+              ${
+                freeCredits > 0
+                  ? `<div class="bg-amber-300 text-slate-900 rounded-xl p-2.5 flex items-center justify-between gap-2 font-bold text-xs animate-pop">
+                      <span>🎉 ခေါင်းလျှော် FREE (${freeCredits} ကြိမ်) ရရှိထားပါသည်!</span>
+                      <button onclick="redeemFreeWash('${activeCust.phone}')" class="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-[11px] hover:bg-slate-800 shrink-0">
+                        Free သုံးမည် (0 Ks)
+                      </button>
+                    </div>`
+                  : `<p class="text-[11px] text-brandSky">နောက်ထပ် <b>${8 - stamps} ကြိမ်</b> ခေါင်းလျှော်ပြီးပါက ၁ ကြိမ် အခမဲ့ ရရှိပါမည်</p>`
+              }
+            </div>
+
+            <!-- Anti-Mistake Stamp Action Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="addWashStamp('${activeCust.phone}')" class="bg-brandTeal hover:bg-brandTealDark active:scale-95 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-xs transition">
+                +1 ခေါင်းလျှော် Stamp ထည့်မည်
+              </button>
+              <button onclick="promptUndoLastStamp('${activeCust.phone}')" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold py-2.5 px-3 rounded-xl text-xs transition">
+                ↩ နောက်ဆုံး Stamp ပြန်ဖျက်မည် (Undo)
+              </button>
+            </div>
+
+            <!-- Initial Paper Card Migration Box (0 to 7) -->
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-brandTeal">📇 စက္ကူကတ်ဟောင်း လက်ကျန်ထည့်ရန် (0 မှ 7)</span>
+                <span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded font-mono">Opening Migration</span>
+              </div>
+              <p class="text-[11px] text-slate-500">ကတ်ဟောင်းပါလာသော Old Customer များအတွက် လက်ကျန်အကြိမ်ရေ (0-7) ကို နေ့စဉ်ရောင်းအား မထိခိုက်စေဘဲ စတင်ထည့်သွင်းနိုင်ပါသည်</p>
+              <div class="flex gap-2">
+                <input id="migrateStampInput" type="number" min="0" max="7" value="${stamps}" class="w-24 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-brandTeal" />
+                <button onclick="applyPaperCardMigration('${activeCust.phone}')" class="flex-1 bg-white border border-brandTeal text-brandTeal hover:bg-brandTeal hover:text-white font-bold py-1.5 px-3 rounded-xl text-xs transition">
+                  ကတ်ဟောင်း လက်ကျန် အတည်ပြုမည်
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: FORMULA NOTES & STAMP AUDIT LOG -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-brandSky/80 space-y-3 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-base text-brandTeal">📋 ဖောက်သည် မှတ်တမ်း & Stamp Audit Log</h3>
+                <p class="text-[11px] text-slate-500">Stamp ထည့်ခြင်း၊ Undo ပြန်ဖျက်ခြင်းနှင့် Free အသုံးပြုမှုတိုင်းကို အချိန်နှင့်တကွ မှတ်တမ်းတင်ထားပါသည်</p>
+              </div>
+
+              <!-- Editable Formula Note -->
+              <div class="bg-brandSkyLight/50 rounded-2xl p-3 border border-brandSky/70 space-y-1.5">
+                <label class="block text-[11px] font-bold text-brandTeal">🧪 မှတ်သားထားသော ဆေးနံပါတ် / အထူးမှတ်ချက်</label>
+                <div class="flex gap-2">
+                  <input id="custFormulaEditInput" type="text" value="${activeCust.formulaNotes.replace(/"/g, '&quot;')}" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                  <button onclick="saveCustomerFormula('${activeCust.phone}')" class="bg-brandTeal text-white font-bold px-3 py-1.5 rounded-xl text-xs shrink-0">သိမ်းမည်</button>
+                </div>
+              </div>
+
+              <!-- Chronological Audit Log -->
+              <div class="space-y-1.5">
+                <p class="text-xs font-bold text-slate-600">လာရောက်ခဲ့မှုနှင့် Stamp မှတ်တမ်းများ:</p>
+                <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                  ${activeCust.logs
+                    .map(
+                      (l) => `
+                      <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="font-bold text-slate-800">${l.detail}</span>
+                          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500 shrink-0">${l.type}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">⏰ ${l.date}</p>
+                      </div>
+                    `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderTestInvoices();
+    }
+
+    function changeCustomerSegment(phone, newSeg) {
+      const cust = state.customers.find((c) => c.phone === phone);
+      if (!cust) return;
+      cust.segment = newSeg;
+      if (newSeg === 'member' && !cust.memberCardNo) {
+        cust.memberCardNo = 'STM-VIP-' + Math.floor(100 + Math.random() * 900);
+      }
+      logGlobalAudit('Segment Updated', `${cust.name} အား ${newSeg.toUpperCase()} သို့ ပြောင်းလဲသည်`);
+      saveProtoState();
+      refreshAll();
+      showToast(`✅ ${cust.name} အား ${newSeg.toUpperCase()} အဖြစ် ပြောင်းလဲပြီးပါပြီ`);
+    }
+
+    function addWashStamp(phone) {
+      const cust = state.customers.find((c) => c.phone === phone);
+      if (!cust) return;
+      const nowStr = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      cust.visitCount += 1;
+      if (cust.segment === 'new' && cust.visitCount >= 2) {
+        cust.segment = 'old';
+      }
+
+      if (cust.loyalty.stamps + 1 >= 8) {
+        cust.loyalty.stamps = 0;
+        cust.loyalty.freeWashCredits += 1;
+        cust.logs.unshift({
+          id: 'log_' + Date.now(),
+          date: nowStr,
+          type: '8/8 Unlocked',
+          detail: '🎉 ၈ ကြိမ်ပြည့်မြောက်! ခေါင်းလျှော် 1 ကြိမ် FREE ရရှိသည် (Card Reset → 0/8)',
+        });
+        state.verificationFlags.loyalty8WashTested = true;
+        logGlobalAudit('8-Stamp Unlocked', `${cust.name} ခေါင်းလျှော် ၈ ကြိမ်ပြည့်ပြီး 1 Free Credit ရရှိသည်`);
+        showToast(`🎉 ${cust.name} ၈ ကြိမ်ပြည့်ပြီး ခေါင်းလျှော် ၁ ကြိမ် FREE ရရှိပါပြီ!`);
+      } else {
+        cust.loyalty.stamps += 1;
+        cust.logs.unshift({
+          id: 'log_' + Date.now(),
+          date: nowStr,
+          type: 'Wash Stamp',
+          detail: `ခေါင်းလျှော် (+1 Stamp → ${cust.loyalty.stamps}/8)`,
+        });
+        logGlobalAudit('Wash Stamp +1', `${cust.name} ခေါင်းလျှော် Stamp (${cust.loyalty.stamps}/8) ထည့်သည်`);
+        showToast(`✅ ${cust.name} ခေါင်းလျှော် Stamp (${cust.loyalty.stamps}/8) ထည့်ပြီးပါပြီ`);
+      }
+
+      cust.lastVisitAt = nowStr;
+      saveProtoState();
+      refreshAll();
+    }
+
+    function redeemFreeWash(phone) {
+      const cust = state.customers.find((c) => c.phone === phone);
+      if (!cust || cust.loyalty.freeWashCredits <= 0) return;
+
+      openConfirmModal({
+        title: '🎁 ခေါင်းလျှော် FREE အသုံးပြုရန်',
+        message: `${cust.name} ၏ ခေါင်းလျှော် FREE (0 Ks) အခွင့်အရေး ၁ ကြိမ်ကို အသုံးပြုမှာ သေချာပါသလား?`,
+        requireReason: false,
+        confirmLabel: 'ဟုတ်ကဲ့၊ Free သုံးမည် (0 Ks)',
+        confirmColor: 'bg-brandTeal hover:bg-brandTealDark',
+        onConfirm: () => {
+          const nowStr = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+          cust.loyalty.freeWashCredits -= 1;
+          cust.visitCount += 1;
+          cust.logs.unshift({
+            id: 'log_' + Date.now(),
+            date: nowStr,
+            type: 'Free Redeemed',
+            detail: '🎁 ခေါင်းလျှော် FREE အသုံးပြုပြီး (0 Ks / 0 Commission Rule)',
+          });
+          state.verificationFlags.loyalty8WashTested = true;
+          logGlobalAudit('Free Wash Used', `${cust.name} ခေါင်းလျှော် FREE (0 Ks) အသုံးပြုသည်`);
+          saveProtoState();
+          refreshAll();
+          showToast(`🎁 ${cust.name} အတွက် ခေါင်းလျှော် FREE (0 Ks) အသုံးပြုပြီးပါပြီ`);
+        },
+      });
+    }
+
+    function promptUndoLastStamp(phone) {
+      const cust = state.customers.find((c) => c.phone === phone);
+      if (!cust) return;
+      if (cust.loyalty.stamps === 0 && cust.loyalty.freeWashCredits === 0) {
+        showToast('ပြန်ဖျက်ရန် Stamp မရှိပါ', '⚠️');
+        return;
+      }
+
+      openConfirmModal({
+        title: '↩️ နောက်ဆုံး Stamp ပြန်ဖျက်ရန် (Safe Undo)',
+        message: `${cust.name} ၏ ကတ်ထဲမှ နောက်ဆုံးမှားနှိပ်မိသော ၁ ကြိမ်ကို ပြန်နှုတ်မှာ သေချာပါသလား? Audit Log ထဲတွင် ပြန်နှုတ်ကြောင်း မှတ်တမ်းကျန်နေပါမည်။`,
+        requireReason: false,
+        confirmLabel: 'ဟုတ်ကဲ့၊ ၁ ကြိမ် ပြန်နှုတ်မည်',
+        onConfirm: () => {
+          const nowStr = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+          if (cust.loyalty.stamps > 0) {
+            cust.loyalty.stamps -= 1;
+          } else if (cust.loyalty.freeWashCredits > 0) {
+            cust.loyalty.freeWashCredits -= 1;
+            cust.loyalty.stamps = 7;
+          }
+          cust.logs.unshift({
+            id: 'log_' + Date.now(),
+            date: nowStr,
+            type: 'Undo Stamp',
+            detail: `↩ မှားနှိပ်မိသော Stamp ကို ပြန်နှုတ်သည် (လက်ကျန်: ${cust.loyalty.stamps}/8)`,
+          });
+          state.verificationFlags.loyalty8WashTested = true;
+          logGlobalAudit('Stamp Undone', `${cust.name} Stamp ၁ ကြိမ် ပြန်နှုတ်သည် (လက်ကျန်: ${cust.loyalty.stamps}/8)`);
+          saveProtoState();
+          refreshAll();
+          showToast('↩ Stamp ၁ ကြိမ် ပြန်နှုတ်ပြီး Audit Log တွင် မှတ်တမ်းတင်ထားပါသည်');
+        },
+      });
+    }
+
+    function applyPaperCardMigration(phone) {
+      const cust = state.customers.find((c) => c.phone === phone);
+      if (!cust) return;
+      const val = Math.min(7, Math.max(0, Number(document.getElementById('migrateStampInput').value) || 0));
+      const nowStr = new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      cust.loyalty.stamps = val;
+      cust.loyalty.migratedFromPaper = true;
+      cust.logs.unshift({
+        id: 'log_' + Date.now(),
+        date: nowStr,
+        type: 'Opening Migration',
+        detail: `📇 စက္ကူကတ်ဟောင်းမှ လက်ကျန် ${val}/8 ကြိမ်သို့ ပြောင်းရွှေ့သတ်မှတ်သည်`,
+      });
+
+      state.verificationFlags.loyalty8WashTested = true;
+      logGlobalAudit('Card Migration', `${cust.name} စက္ကူကတ်ဟောင်း လက်ကျန် ${val}/8 သတ်မှတ်သည်`);
+      saveProtoState();
+      refreshAll();
+      showToast(`📇 ${cust.name} ၏ စက္ကူကတ်ဟောင်း လက်ကျန် (${val}/8) အတည်ပြုပြီးပါပြီ`);
+    }
+
+    function saveCustomerFormula(phone) {
+      const cust = state.customers.find((c) => c.phone === phone);
+      if (!cust) return;
+      cust.formulaNotes = document.getElementById('custFormulaEditInput').value.trim();
+      saveProtoState();
+      refreshAll();
+      showToast('🧪 ဖောက်သည် ဆေးနံပါတ်/မှတ်ချက် သိမ်းဆည်းပြီးပါပြီ');
+    }
+
+    // Test Invoices with Safe Void & Undo Void
+    function createTestInvoice() {
+      const method = document.getElementById('testInvPaymentMethod').value;
+      const amount = Number(document.getElementById('testInvAmount').value) || 0;
+      const note = document.getElementById('testInvNote').value.trim() || 'Salon Service';
+      if (amount <= 0) {
+        showToast('ငွေပမာဏ ဖြည့်ပါ', '⚠️');
+        return;
+      }
+      const id = 'INV-' + (1000 + state.test_invoices.length + 1);
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.test_invoices.unshift({
+        id,
+        time,
+        method,
+        amount,
+        note,
+        status: 'paid',
+        voidReason: '',
+      });
+      logGlobalAudit('Test Invoice Created', `${id} (${method}) - ${fmtKs(amount)} [${note}]`);
+      saveProtoState();
+      refreshAll();
+      showToast(`🧾 စမ်းသပ်ဘောင်ချာ ${id} (${method}) ဖြတ်ပြီးပါပြီ`);
+    }
+
+    function promptVoidInvoice(invId) {
+      const inv = state.test_invoices.find((i) => i.id === invId);
+      if (!inv) return;
+      openConfirmModal({
+        title: `⚠️ ဘောင်ချာ ${inv.id} ပယ်ဖျက်ရန် (Safe Void)`,
+        message: `${inv.id} (${inv.method} - ${fmtKs(inv.amount)}) ကို VOID လုပ်မှာ သေချာပါသလား? စာရင်းထဲမှ ပျောက်မသွားဘဲ VOID အမှတ်အသားဖြင့် ကျန်နေပါမည်။`,
+        requireReason: true,
+        confirmLabel: 'ဟုတ်ကဲ့၊ Void လုပ်မည်',
+        onConfirm: (reason) => {
+          inv.status = 'void';
+          inv.voidReason = reason;
+          state.verificationFlags.voidAndUndoTested = true;
+          logGlobalAudit('Invoice Voided', `${inv.id} (${fmtKs(inv.amount)}) ကို Void ပြုလုပ်သည် (${reason})`);
+          saveProtoState();
+          refreshAll();
+          showToast(`🧾 ဘောင်ချာ ${inv.id} ကို Safe Void ပြုလုပ်ပြီးပါပြီ`);
+        },
+      });
+    }
+
+    function promptUndoVoidInvoice(invId) {
+      const inv = state.test_invoices.find((i) => i.id === invId);
+      if (!inv) return;
+      openConfirmModal({
+        title: `↩️ ဘောင်ချာ ${inv.id} ပြန်ဖော်ရန် (Undo Void)`,
+        message: `Void မှားနှိပ်မိ၍ ${inv.id} (${inv.method} - ${fmtKs(inv.amount)}) ကို မူလအတိုင်း ပြန်ဖော်မှာ သေချာပါသလား?`,
+        requireReason: false,
+        confirmLabel: 'ဟုတ်ကဲ့၊ ပြန်ဖော်မည်',
+        confirmColor: 'bg-brandTeal hover:bg-brandTealDark',
+        onConfirm: () => {
+          inv.status = 'paid';
+          inv.voidReason = '';
+          state.verificationFlags.voidAndUndoTested = true;
+          logGlobalAudit('Invoice Undo Void', `${inv.id} (${fmtKs(inv.amount)}) ကို Undo Void ဖြင့် ပြန်ဖော်သည်`);
+          saveProtoState();
+          refreshAll();
+          showToast(`✅ ဘောင်ချာ ${inv.id} ကို မူလအတိုင်း ပြန်ဖော်ပြီးပါပြီ`);
+        },
+      });
+    }
+
+    function renderTestInvoices() {
+      const el = document.getElementById('testInvoicesList');
+      el.innerHTML = state.test_invoices
+        .map(
+          (inv) => `
+          <div class="rounded-2xl p-3 border ${
+            inv.status === 'void' ? 'bg-slate-100 border-slate-200' : 'bg-slate-50 border-slate-200'
+          } flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-extrabold ${inv.status === 'void' ? 'line-through text-slate-400' : 'text-brandTeal'}">${inv.id}</span>
+                <span class="bg-white border border-slate-200 px-2 py-0.5 rounded-full text-[10px] font-bold">${inv.method}</span>
+                <span class="text-[10px] text-slate-400">${inv.time}</span>
+                ${inv.status === 'void' ? '<span class="bg-rose-100 text-rose-700 text-[9px] font-extrabold px-2 py-0.5 rounded-full">VOID</span>' : ''}
+              </div>
+              <p class="text-slate-600 mt-0.5">${inv.note}</p>
+              ${inv.status === 'void' ? `<p class="text-[10px] text-rose-600 italic">ပယ်ဖျက်ရသည့်အကြောင်း: ${inv.voidReason}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-extrabold ${inv.status === 'void' ? 'line-through text-slate-400' : 'text-slate-800'}">${fmtKs(inv.amount)}</span>
+              ${
+                inv.status === 'paid'
+                  ? `<button onclick="promptVoidInvoice('${inv.id}')" class="bg-white border border-rose-300 text-rose-600 hover:bg-rose-600 hover:text-white font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition">Safe Void</button>`
+                  : `<button onclick="promptUndoVoidInvoice('${inv.id}')" class="bg-brandTeal text-white hover:bg-brandTealDark font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition">↩ Undo Void</button>`
+              }
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    // =========================================================
+    // TAB 3: VERIFICATION CHECKLIST & SCHEMA
+    // =========================================================
+    function renderSchemaAndChecklistTab() {
+      const f = state.verificationFlags;
+      const mayBothDone = f.mayUnder50Tested && f.mayOver50Tested;
+
+      const checks = [
+        {
+          done: mayBothDone,
+          title: '၁။ May Yee Ywal သိန်း ၅၀ အောက် (1,000,000 အာမခံ) နှင့် သိန်း ၅၀ ကျော် (400,000 + 20%) တွက်ချက်မှု',
+          hint: mayBothDone
+            ? 'စမ်းသပ်စစ်ဆေးပြီး မှန်ကန်ပါသည်'
+            : 'Tab 1 ထိပ်ရှိ "4,500,000" နှင့် "5,000,001" ခလုတ် ၂ ခုလုံးကို နှိပ်စမ်းကြည့်ပါ',
+        },
+        {
+          done: f.advanceTested,
+          title: '၂။ ထမင်း/အခန်းစရိတ် လစာထဲမှ မနုတ်ဘဲ ဆိုင်စရိတ်အဖြစ်သာ တွက်ခြင်း + ကြိုထုတ်ငွေ နှုတ်ခြင်း',
+          hint: f.advanceTested
+            ? 'စမ်းသပ်စစ်ဆေးပြီး မှန်ကန်ပါသည်'
+            : 'Tab 1 ရှိ "ကြိုထုတ်ငွေ မှတ်မည်" တွင် စမ်းသပ်ထည့်သွင်းကြည့်ပါ',
+        },
+        {
+          done: f.loyalty8WashTested,
+          title: '၃။ 8-Stamp Loyalty Card (ကတ်ဟောင်း 4/8 ထည့်ခြင်း + 8/8 Free + Safe Undo)',
+          hint: f.loyalty8WashTested
+            ? 'စမ်းသပ်စစ်ဆေးပြီး မှန်ကန်ပါသည်'
+            : 'Tab 2 တွင် "+1 ခေါင်းလျှော် Stamp" နှိပ်၍ 8/8 Free သို့မဟုတ် Safe Undo စမ်းကြည့်ပါ',
+        },
+        {
+          done: f.voidAndUndoTested,
+          title: '၄။ Safe Void & Undo Void စမ်းသပ်ခြင်း (မှားနှိပ်မိပါက ပြန်ဖော်နိုင်ခြင်း)',
+          hint: f.voidAndUndoTested
+            ? 'စမ်းသပ်စစ်ဆေးပြီး မှန်ကန်ပါသည်'
+            : 'ကြိုထုတ်ငွေ သို့မဟုတ် စမ်းသပ်ဘောင်ချာတွင် "Safe Void" နှိပ်ပြီး "Undo Void" ပြန်နှိပ်စမ်းကြည့်ပါ',
+        },
+      ];
+
+      const completedCount = checks.filter((c) => c.done).length;
+      document.getElementById('checklistScoreText').textContent = `${completedCount} / 4 ပြီးစီး`;
+      document.getElementById('schemaReadyBanner').classList.toggle('hidden', completedCount < 4);
+
+      document.getElementById('verificationChecklistContainer').innerHTML = checks
+        .map(
+          (c) => `
+          <div class="rounded-2xl p-3 border ${
+            c.done ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'
+          } flex items-start gap-2.5">
+            <span class="text-base mt-0.5">${c.done ? '✅' : '⬜'}</span>
+            <div>
+              <p class="text-xs sm:text-sm font-bold ${c.done ? 'text-emerald-900' : 'text-slate-800'}">${c.title}</p>
+              <p class="text-[11px] ${c.done ? 'text-emerald-700' : 'text-slate-500'} mt-0.5">${c.hint}</p>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      const schemaPreview = {
+        phase: 'Phase_A_Updated_Rules_Verified',
+        accounting_rules: {
+          meals_and_housing: 'SALON_EXPENSE_ONLY (Never deducted from staff payroll)',
+          staff_payroll_deductions: 'CASH_ADVANCES_ONLY',
+          loyalty_program: '8_WASH_STAMPS_1_FREE (0/8 to 8/8)',
+          void_policy: 'SAFE_VOID_WITH_REASON_AND_UNDO_RESTORE',
+        },
+        payment_methods: ['Cash', 'KPay', 'WavePay', 'AYA Pay', 'စရံပေး (Deposit)', 'အကြွေး (Credit)'],
+        staff_sample: state.staff[0],
+        customer_sample: state.customers[0],
+      };
+      document.getElementById('schemaJsonViewer').textContent = JSON.stringify(schemaPreview, null, 2);
+    }
+
+    function updateVerificationBadge() {
+      const f = state.verificationFlags;
+      const count = [
+        f.mayUnder50Tested && f.mayOver50Tested,
+        f.advanceTested,
+        f.loyalty8WashTested,
+        f.voidAndUndoTested,
+      ].filter(Boolean).length;
+      const badge = document.getElementById('verifyProgressBadge');
+      badge.textContent = `${count}/4`;
+      badge.className =
+        count === 4
+          ? 'bg-emerald-400 text-slate-900 text-[10px] font-extrabold px-1.5 rounded-full'
+          : 'bg-amber-300 text-slate-900 text-[10px] font-extrabold px-1.5 rounded-full';
+    }
+
+    function renderGlobalAuditLog() {
+      document.getElementById('globalAuditCount').textContent = state.globalAuditLogs.length;
+      document.getElementById('globalAuditLogList').innerHTML = state.globalAuditLogs
+        .map(
+          (g) => `
+          <div class="flex items-start justify-between gap-2 py-1.5 border-b border-slate-100">
+            <div>
+              <span class="font-bold text-brandTeal">[${g.action}]</span>
+              <span class="text-slate-700 ml-1">${g.detail}</span>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">${g.time}</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function copySchemaJson() {
+      const text = document.getElementById('schemaJsonViewer').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 Updated Phase A Schema JSON ကို Copy ကူးပြီးပါပြီ');
+    }
+
+    // =========================================================
+    // GLOBAL REFRESH
+    // =========================================================
+    function refreshAll() {
+      renderPayrollTab();
+      renderCustomerSection();
+      renderSchemaAndChecklistTab();
+      updateVerificationBadge();
+      renderGlobalAuditLog();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshAll();
+    });
   </script>
 </body>
 </html>
