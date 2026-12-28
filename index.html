@@ -1655,5 +1655,107 @@
       refreshAll();
     });
   </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    collection,
+    addDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // ကိုယ့် project config ထည့်ပါ
+  const firebaseConfig = {
+    apiKey: "AIzaSyCKvxyjEwpHOQSw_a_NuKOvgHBST7oUOhg",
+  authDomain: "shinthantmaybeautyheaven-fe1f5.firebaseapp.com",
+  projectId: "shinthantmaybeautyheaven-fe1f5",
+  storageBucket: "shinthantmaybeautyheaven-fe1f5.firebasestorage.app",
+  messagingSenderId: "836431350834",
+  appId: "1:836431350834:web:68fdfec622084e1449c02b",
+  measurementId: "G-WZLH026SPS"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // လက်ရှိ session state (UI permission မှာ ဒါကို သုံးမယ်)
+  window.CURRENT_SESSION = {
+    uid: null,
+    email: null,
+    name: null,
+    role: "guest" // "owner" | "staff" | "guest"
+  };
+
+  export async function loginAccount(email, password) {
+    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    const userSnap = await getDoc(doc(db, "users", cred.user.uid));
+    const profile = userSnap.exists() ? userSnap.data() : { role: "staff", name: cred.user.email };
+
+    window.CURRENT_SESSION = {
+      uid: cred.user.uid,
+      email: cred.user.email,
+      name: profile.name || cred.user.email,
+      role: profile.role === "owner" ? "owner" : "staff"
+    };
+    window.applyRolePermissions?.(window.CURRENT_SESSION.role);
+    return window.CURRENT_SESSION;
+  }
+
+  export async function logoutAccount() {
+    await signOut(auth);
+    window.CURRENT_SESSION = { uid: null, email: null, name: null, role: "guest" };
+    window.applyRolePermissions?.("guest");
+  }
+
+  // ဘယ်အကောင့်က ဘာလုပ်သွားလဲ မှတ်တမ်းတင်တဲ့ helper
+  window.writeAuditLog = async function (action, moduleName, details = {}) {
+    const s = window.CURRENT_SESSION || {};
+    const entry = {
+      action,
+      module: moduleName,
+      details,
+      actorUid: s.uid || "local",
+      actorEmail: s.email || "local-session",
+      actorName: s.name || "Unknown",
+      actorRole: s.role || "guest",
+      createdAtClient: new Date().toISOString(),
+      createdAt: serverTimestamp()
+    };
+
+    // UI local log မှာလည်း ချက်ချင်းပြနိုင်အောင် push လုပ်ထား
+    window.LOCAL_AUDIT_LOGS?.unshift?.(entry);
+    window.renderAuditTrail?.();
+
+    if (s.uid) {
+      await addDoc(collection(db, "audit_logs"), entry);
+    }
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      window.CURRENT_SESSION = { uid: null, email: null, name: null, role: "guest" };
+      window.applyRolePermissions?.("guest");
+      return;
+    }
+    const snap = await getDoc(doc(db, "users", user.uid));
+    const profile = snap.exists() ? snap.data() : { role: "staff", name: user.email };
+    window.CURRENT_SESSION = {
+      uid: user.uid,
+      email: user.email,
+      name: profile.name || user.email,
+      role: profile.role === "owner" ? "owner" : "staff"
+    };
+    window.applyRolePermissions?.(window.CURRENT_SESSION.role);
+  });
+</script>
 </body>
 </html>
