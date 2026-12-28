@@ -51,7 +51,37 @@
   </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col pb-12">
+<!-- Auth Login Gate Overlay -->
+<div id="bh-auth-gate" style="position:fixed;inset:0;z-index:99999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;">
+  <div style="width:100%;max-width:380px;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;color:#f8fafc;box-shadow:0 20px 40px rgba(0,0,0,0.4);">
+    <div style="font-size:18px;font-weight:700;margin-bottom:4px;">Shin Thant May - Beauty Heaven</div>
+    <div style="font-size:13px;color:#94a3b8;margin-bottom:18px;">POS စနစ်အတွင်း ဝင်ရောက်ရန် အကောင့်ထည့်ပါ</div>
 
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">Email</label>
+    <input id="bh-login-email" type="email" autocomplete="off" placeholder="example@gmail.com"
+      style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:15px;margin-bottom:12px;" />
+
+    <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px;">Password</label>
+    <input id="bh-login-pass" type="password" placeholder="••••••"
+      style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:15px;margin-bottom:14px;" />
+
+    <div id="bh-login-err" style="display:none;background:#7f1d1d;color:#fecaca;font-size:13px;padding:10px;border-radius:8px;margin-bottom:12px;"></div>
+
+    <button id="bh-login-btn" type="button"
+      style="width:100%;padding:12px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;cursor:pointer;">
+      ဝင်ရောက်မည် (Login)
+    </button>
+  </div>
+</div>
+
+<!-- Floating Session & Logout Bar -->
+<div id="bh-session-bar" style="display:none;position:fixed;bottom:12px;right:12px;z-index:9999;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:6px 12px;font-size:12px;align-items:center;gap:8px;box-shadow:0 8px 20px rgba(0,0,0,0.35);">
+  <span id="bh-session-label">User</span>
+  <button id="bh-logout-btn" type="button"
+    style="background:#dc2626;color:#fff;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;">
+    Logout
+  </button>
+</div>
   <!-- Toast Banner -->
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-brandTealDark text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold max-w-[92vw] border border-brandSky/40">
     <span id="toastIcon">✅</span>
@@ -1755,6 +1785,61 @@
       role: profile.role === "owner" ? "owner" : "staff"
     };
     window.applyRolePermissions?.(window.CURRENT_SESSION.role);
+  });
+      window.renderAuditTrail = window.renderGlobalAuditLog;
+
+  window.applyRolePermissions = function (role) {
+    const gate = document.getElementById("bh-auth-gate");
+    const bar = document.getElementById("bh-session-bar");
+    const label = document.getElementById("bh-session-label");
+    const s = window.CURRENT_SESSION || {};
+
+    if (!gate) return;
+
+    if (role === "guest" || !s.uid) {
+      gate.style.display = "flex";
+      if (bar) bar.style.display = "none";
+      return;
+    }
+
+    gate.style.display = "none";
+    if (bar) {
+      bar.style.display = "flex";
+      if (label) {
+        const badge = role === "owner" ? "OWNER" : "STAFF";
+        label.textContent = `${s.name || s.email} (${badge})`;
+      }
+    }
+
+    document.querySelectorAll("[data-owner-only]").forEach((el) => {
+      el.style.display = role === "owner" ? "" : "none";
+    });
+  };
+
+  document.getElementById("bh-login-btn")?.addEventListener("click", async () => {
+    const emailEl = document.getElementById("bh-login-email");
+    const passEl = document.getElementById("bh-login-pass");
+    const errEl = document.getElementById("bh-login-err");
+    const btn = document.getElementById("bh-login-btn");
+
+    errEl.style.display = "none";
+    btn.disabled = true;
+    btn.textContent = "စစ်ဆေးနေပါသည်...";
+
+    try {
+      await loginAccount(emailEl.value, passEl.value);
+      passEl.value = "";
+    } catch (e) {
+      errEl.textContent = "Email သို့မဟုတ် Password မှားယွင်းနေပါသည် (" + (e.code || e.message) + ")";
+      errEl.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "ဝင်ရောက်မည် (Login)";
+    }
+  });
+
+  document.getElementById("bh-logout-btn")?.addEventListener("click", async () => {
+    await logoutAccount();
   });
 </script>
 </body>
